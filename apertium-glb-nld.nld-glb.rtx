@@ -1,76 +1,74 @@
+! nld->glb transfer (apertium-recursive).
+!
+! The input is already in Globasa order: germanic-v2-reorder.py (after the tagger) moves the
+! subject before the finite verb and the clause-final verbs next to it, so these rules only see
+! local patterns: heeft gezien -> le oko, zal gaan -> xa anda, niet -> no.
+! Same structure as apertium-glb-deu.deu-glb.rtx (keep the two in step).
+!
+! Dutch tense tags (apertium-nld): pres, past, prs (subjunctive), imp, inf, pp, pprs, ger.
+! References: Wikipedia "Dutch grammar" (verbs: perfect with hebben/zijn, zullen future,
+! zou conditional, worden passive; a transitive verb's perfect passive is zijn + participle:
+! "het huis is gebouwd" = has been built).
+
 !!!!!!!!!!!!!!!
 !! ATTRIBUTE CATEGORIES
 !!!!!!!!!!!!!!!
 
 number = sg pl sp ND;
-gender_DEU = m f mf nt GD;
+gender_NLD = m f mf nt mfn GD;
 gender_GLB = m f ut nt GD;
-det_type = def ind dem itg pos qnt;
-definite = def ind;
-copula = vbser vblex;
-haver = vbhaver vblex;
-articles = de een;
-degree = comp sup;
 person = p1 p2 p3;
-GLB_tense = pres past fut cni imp;
-finite = pii pri prs [GLB_tense];
-modal = kunnen zullen moeten willen;
-aspect = prog impf pros;
-tense = [finite] [GLB_tense] inf pprs ger pp;
-out_tense = pprs ger pp;
+prntype = ref;
+degree = comp sup;
+! sentence-initial Der/Ein: rtx matches lemmas case-sensitively
+articles = de het een De Het Een;
+modal = kunnen moeten mogen;
+tense = pres past prs imp inf pp pprs ger;
+finite = pres past prs imp;
+glbt = pres past fut cni inf imp;
+aspect = prog impf pros perf;
+ptc_type = pp pprs;
+case = nom acc dat gen;
 preflist = aw ex per;
-
-ing = pprs ger;
-ptc_type = pprs pp;
-
-!tense_PP = fut cni;
-tense_PP = pres past;
 
 !!!!!!!!!!!!!!!
 !! OUTPUT PATTERNS
 !!!!!!!!!!!!!!!
 
+! Globasa is isolating: nouns, adjectives, verbs and determiners generate bare.
 n: _.gender_GLB;
-np: _.gender_GLB;
+np: _;
 pfx: _;
-prn: _.person.gender_GLB.number;
-det_pos: _.<pos>.person.gender_GLB.number;
-det_pos_cor: _.<pos>;
-det_qnt_cor: _.<qnt>;
-det_ind_cor: _.<qnt>;
-det_def: _;
-
-
-
-posadj: _.<pos>.person.gender_GLB.number;
+prn: _.prntype.person.gender_GLB.number;
+! possessives: Globasa tesu (p3, unmarked) / tosu (it); German m/f/mf -> ut
+det_pos_ut: _.<pos>.person.<ut>.number;
+det_pos_nt: _.<pos>.person.<nt>.number;
+det_bare: _;
+! a possessive is the determiner with a person tag (prpers; "Prpers" when sentence-initial)
+det: (if (1.person in person) 1(det_pos_ut) else 1(det_bare));
 adj: _;
 num: _;
-quant: _;
 pr: _;
-adv: _;
-vbmod: _;
-
+! a German adverb whose Globasa equivalent is a noun (heute -> nundin<n><nt>) keeps its gender
+adv: (if (1.gender_GLB = nt or 1.gender_GLB = ut) 1(adv_n) else 1(adv_bare));
+adv_n: _.gender_GLB;
+adv_bare: _;
+preadv: _;
 cnjsub: _;
-
-vblex: _.out_tense;
-vbinf: _.<inf>;
-prepv: _.tense;
-copula: _.tense; 
-verb: _.tense;
-v: _.tense;
-vv: _.tense;
-
+rel: _;
+cnjcoo: _;
+cnjadv: _;
+ij: _;
+vbmod: _;
+ito: _;
+! A Globasa verb is uninflected; only participles (-do <pp>, -ne <pprs>) keep a tag.
+vblex: (if (1.tense in ptc_type) 1(vblex_ptc) else 1(vblex_bare));
+vblex_ptc: _.tense;
+vblex_bare: _;
 vbser: _;
-vbdo:  _;
 vbhaver: _;
-
-vbpr: _.GLB_tense.aspect;
-
-
-
-nou: _;
-
-! number is an output of the noun phrase so that the information can be used for determining the right number before in the Globasa.
+vaux: _;
+vbpr: _.glbt.aspect;
 
 NP: _.number;
 npcomp: _.number;
@@ -78,89 +76,144 @@ NNP: _;
 CNP: _;
 DP: _;
 NOM: _;
+LEAF: _;
 CONJ: _;
-
 AP: _;
 AJ: _.degree;
 AJC: _;
 AVP: _;
-
-! tense is an output of the verbal phrases so that the information can be used for determining the tense marker in the Globasa.
-
-WERDEN: _.tense;
-BE: _.tense;
-HAVE: _.tense;
+vv: _.tense;
 VP: _.tense;
-PVP: _.tense;
 DVP: _;
-PRN: _.person.gender_GLB.number;
-S: _;
-
-REL: _;
+seq: _;
 
 !!!!!!!!!!!!!!!
 !! TAG-REWRITE RULES
 !!!!!!!!!!!!!!!
 
-!exploits the tense marking on the zullen auxiliary verb to pick either future or conditional
-tense > tense_PP : pres fut, past cni;
-
-tense > tense :  pii past, pri pres, pis cni, prs pres;
-
-!!!!!!!!!!!!!!!
-!! MACROS
-!!!!!!!!!!!!!!!
-
-det: (if (1.det_type = def or 1.det_type = ind)
-         1(det_def)
-      else
-         1(det_default));
-
+tense > glbt : pres pres, past past, prs pres, imp imp, inf inf, pp past, pprs pres, ger pres;
+! Globasa te/tesu is unmarked for sex (he/she); Dutch hij/zij and zijn/haar carry it.
+gender_NLD > gender_GLB : m ut, f ut, mf ut, mfn ut, nt nt, GD GD;
 
 !!!!!!!!!!!!!!!
 !! REDUCTION RULES
 !!!!!!!!!!!!!!!
 
-! Example rule:
-! Input:  ^ראש<n><m><sg>/hovud<n><nt><sg>$ ^גדול<adj><m><sg>/stor<adj><nt><sg>$
-! Output: ^stor<adj><nt><sg>$ ^hovud<n><nt><sg>$
-! NP -> n.$number adj { 2[gender=1.gender, number=1.number] _ 1 } ;
+!! ---------- noun phrases ----------
 
-! Detects passive constructions and prefixes the verb accordingly.
-vv  -> vblex.$tense { %1 } |
-      %worden@vaux.$tense vblex.pp { be@pfx %2[tense = 1.tense] } |
-      %worden@vaux.$tense vblex.pp by@pr { be@pfx %2[tense=""] }|
-      %worden@vblex.$tense vblex.pp { be@pfx %2[tense=""] } |
-      %worden@vblex.$tense vblex.pp by@pr { be@pfx %2[tense=""] }|
-      %worden@vblex.$tense * vblex.pp { be@pfx %3[tense=""] _ 2 } |
-      %worden@vblex.$tense * vblex.pp by@pr { be@pfx %3[tense=""] _ 2 }
-;
+! Open noun-noun sequences (the analyser splits few compounds; most arrive whole).
+npcomp -> n.$number { 1 } |
+          n n.$number { 1 2 } ;
 
-! Accounts for any adverb modifying the verb.
+AVP -> 0.1: adv AVP { 1 _ 2 } |
+       adv { 1 } |
+       preadv { 1 } ;
+
+AJ -> AVP adj.$degree { 1 _ 2 } |
+      adj.$degree { 1 } ;
+
+! Comparative and superlative become maxmo / maxim (eng-glb).
+AJC -> AJ.comp { maxmo@adv _ 1 } |
+       AJ.sup { maxim@adv _ 1 } |
+       AJ { 1 } ;
+
+AP -> AJC AP { 1 _ 2 } |
+      AJC { 1 } ;
+
+NP -> npcomp.$number { 1 } |
+      0.1: AJC npcomp.$number { 1 _ 2 } ;
+
+! Globasa marks neither definiteness nor number unless a determiner/numeral does.
+NNP -> 1: num NP { 1 _ %2[number=""] } |
+       NP { 1 } |
+       ! an adjective standing for a noun (ein Kleiner) -> adjective + implied pronoun
+       num AJC (if (1.number = sg) { 1 _ 2 _ prpers@prn.p3.ut.sg } else { 1 _ 2 _ prpers@prn.p3.ut.pl }) ;
+
+! Articles (der, ein) drop; other determiners (kein -> nil, jede/alle -> moy, dies -> hin,
+! possessives -> misu/tesu...) stay in front.
+DP -> [articles]@det NNP { 2[lemcase=1.lemcase] } |
+      det NNP { 1 _ 2 } |
+      NNP { 1 } ;
+
+! Genitive attribute: das Haus des Mannes -> baytu de ixu.
+NOM -> DP { 1 } |
+       2: DP DP.*.*.*.gen { 1 _ de@pr _ 2 } |
+       prn { 1[gender_GLB = 1.gender_NLD>gender_GLB] } |
+       np { 1 } ;
+
+! Two-word Globasa conjunctions (a <j/> bidix target would generate only its first word):
+! of (whether) -> ku kam (indirect question, word list), toen -> denwatu hu (word list: when)
+CONJ -> of@cnjsub { ku@cnjsub[lemcase=1.lemcase] _ kam@cnjcoo } |
+        toen@cnjadv { denwatu@adv[lemcase=1.lemcase] _ hu@cnjsub } ;
+
+! Catch-all: a unit no larger rule took still gets its output pattern (bare lemma), so
+! German case tags (nach<pr><dat>) never reach the Globasa generator.
+LEAF -> 0.01: pr { 1 } |
+        0.01: cnjsub { 1 } |
+        ! a relative pronoun the reorder could not restructure: hu
+        0.01: rel { 1 } |
+        0.01: cnjcoo { 1 } |
+        0.01: cnjadv { 1 } |
+        0.01: ij { 1 } |
+        0.01: num { 1 } |
+        ! a determiner standing alone: alles -> moyto, seins/meins -> the possessive
+        0.02: alle@det { moy@prn.nt.sg } |
+        0.01: det { 1 } |
+        0.01: vbmod { 1 } ;
+
+! A dative pronoun without a preposition is the indirect object: tas (Gib mir das Buch).
+
+seq -> van@pr NOM tot@pr NOM { xorfe@pr[lemcase=1.lemcase] _ 2 _ finfe@pr[lemcase=3.lemcase] _ 4 } ;
+
+!! ---------- verb groups (already contiguous after the reorder) ----------
+
+vv -> vblex.$tense { %1 } |
+      vbser.$tense { %1 } ;
 
 VP -> vv.$tense { %1 } ;
 
-
-
-DVP -> 20:hebben@vbhaver %VP.pp { u@vbpr.[1.tense].perf _ %2[tense=""] }|
-       20:zullen@vaux.$tense_PP VP.inf { u@vbpr.[1.tense>tense_PP] _ 2 }|
-       20:zullen@vaux.$tense_PP hebben@vbhaver.inf %VP.pp { u@vbpr.[1.tense>tense_PP].perf _ 3 }|
-       VP{ u@vbpr.[1.tense>tense] _ 1 }|
-       [modal]@vbmod VP.inf{ 1 _ u@vbpr.inf _ 2 }|
-       VP niet@adv{ u@vbpr.[1.tense].neg _ 1 };
-
-! Accounts for determiners and removes definite/indefinite articles
-DP -> [articles]@det n { 2 }|
-      det_pos_cor n {1 _ 2 }|
-      det_def n {1 _ 2 }|
-      n { 1 };
-
-NOM -> DP {1}| prn {1}| np {1};
-
-REL -> cnjsub NOM NOM DVP {1 _ 2  _ 4 _ 3 } 
-| cnjsub NOM adj zijn@vblex {1 _ 2  _ 4 _ 3 } 
-| prn.rel.*.nom NOM DVP {hu@cnjsub _ da@prn _ 3  _ 2 }
-| prn.rel.*.acc NOM DVP {hu@cnjsub _ 2 _ 3 _ da@prn } ;
+! Tense and aspect: present unmarked (as in eng-glb), past and perfect -> le,
+! zal + inf -> xa, zou + inf -> ger, modal + V -> modal na V.
+DVP ->
+    ! future and conditional: zal/zou gaan
+    20: zullen@vaux.[finite] VP.inf (if (1.tense = past) { u@vbpr.cni _ %2[tense=""] } else { u@vbpr.fut _ %2[tense=""] }) |
+    20: zullen@vaux.[finite] niet@adv VP.inf (if (1.tense = past) { u@vbpr.cni.neg _ %3[tense=""] } else { u@vbpr.fut.neg _ %3[tense=""] }) |
+    ! future perfect: zal hebben gezien / zou hebben gezien
+    25: zullen@vaux.[finite] hebben@vbhaver.inf VP.pp (if (1.tense = past) { u@vbpr.cni.perf _ %3[tense=""] } else { u@vbpr.fut.perf _ %3[tense=""] }) |
+    25: zullen@vaux.[finite] zijn@vbhaver.inf VP.pp (if (1.tense = past) { u@vbpr.cni.perf _ %3[tense=""] } else { u@vbpr.fut.perf _ %3[tense=""] }) |
+    ! zal/zou + modal: zal moeten gaan -> xa musi na anda
+    22: zullen@vaux.[finite] vbmod.inf VP.inf (if (1.tense = past) { u@vbpr.cni _ 2 _ u@vbpr.inf _ %3[tense=""] } else { u@vbpr.fut _ 2 _ u@vbpr.inf _ %3[tense=""] }) |
+    ! passive: wordt/werd gebouwd (door ...)
+    20: worden@vaux.[finite] VP.pp (if (1.tense = past) { u@vbpr.past _ be@pfx %2[tense=""] } else { be@pfx %2[tense=""] }) |
+    20: worden@vblex.[finite] VP.pp (if (1.tense = past) { u@vbpr.past _ be@pfx %2[tense=""] } else { be@pfx %2[tense=""] }) |
+    20: worden@vaux.[finite] niet@adv VP.pp (if (1.tense = past) { u@vbpr.past.neg _ be@pfx %3[tense=""] } else { no@adv _ be@pfx %3[tense=""] }) |
+    ! perfect passive: is gebouwd (zijn + participle of a hebben-verb) -> le be-V
+    15: zijn@vbser.[finite] VP.pp { u@vbpr.past _ be@pfx %2[tense=""] } |
+    15: zijn@vbser.[finite] niet@adv VP.pp { u@vbpr.past.neg _ be@pfx %3[tense=""] } |
+    ! perfect: heeft/had gezien, is gegaan (zijn marked vbhaver by the reorder) -> le
+    20: vbhaver.[finite] VP.pp { u@vbpr.past _ %2[tense=""] } |
+    20: vbhaver.[finite] niet@adv VP.pp { u@vbpr.past.neg _ %3[tense=""] } |
+    ! heeft moeten lezen -> le musi na lyeti
+    25: vbhaver.[finite] vbmod.inf VP.inf { u@vbpr.past _ 2 _ u@vbpr.inf _ %3[tense=""] } |
+    ! modals: kan/kon zwemmen -> abil na / le abil na; wil (vaux) -> vole na
+    20: vbmod.[finite] VP.inf (if (1.tense = past) { u@vbpr.past _ 1 _ u@vbpr.inf _ %2[tense=""] } else { 1 _ u@vbpr.inf _ %2[tense=""] }) |
+    20: vbmod.[finite] niet@adv VP.inf (if (1.tense = past) { u@vbpr.past.neg _ 1 _ u@vbpr.inf _ %3[tense=""] } else { no@adv _ 1 _ u@vbpr.inf _ %3[tense=""] }) |
+    20: willen@vaux.[finite] VP.inf (if (1.tense = past) { u@vbpr.past _ vole@vblex _ u@vbpr.inf _ %2[tense=""] } else { vole@vblex _ u@vbpr.inf _ %2[tense=""] }) |
+    ! te + infinitive -> na V
+    20: te@preadv VP.inf { u@vbpr.inf _ %2[tense=""] } |
+    20: te@pr VP.inf { u@vbpr.inf _ %2[tense=""] } |
+    ! imperative: am V
+    12: VP.imp niet@adv { u@vbpr.imp _ no@adv _ %1[tense=""] } |
+    ! a finite verb on its own (with niet)
+    10: VP.[finite] niet@adv (if (1.tense = pres or 1.tense = prs) { no@adv _ %1[tense=""] } else { u@vbpr.[1.tense>glbt].neg _ %1[tense=""] }) |
+    10: vbmod.[finite] (if (1.tense = past) { u@vbpr.past _ 1 } else { 1 }) |
+    5: VP.[finite] (if (1.tense = pres or 1.tense = prs) { %1[tense=""] } else { u@vbpr.[1.tense>glbt] _ %1[tense=""] }) |
+    ! leftovers: an auxiliary the reorder could not pair, a bare infinitive or participle
+    1: vbhaver (if (1.tense = past) { u@vbpr.past _ hare@vblex } else { hare@vblex }) |
+    1: vaux { 1 } |
+    1: VP.inf { %1[tense=""] } |
+    1: VP.pp { %1 } |
+    1: VP.pprs { %1 } ;
 
 ! Resources:
 ! https://wiki.apertium.org/wiki/Apertium-recursive

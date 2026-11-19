@@ -97,3 +97,30 @@ If you need help using this language pair or data, you can contact:
 * IRC: `#apertium` on irc.oftc.net (irc://irc.oftc.net/#apertium)
 
 See also the file [`AUTHORS`](AUTHORS), included in this distribution.
+
+Dutch -> Globasa: clause order (2026-11-19)
+===============================================================================
+
+Dutch is verb-second in main clauses, verb-final in subordinate clauses, and splits
+the verb group around the middle field. Globasa is SVO with the tense particle next
+to the verb. The nld-glb mode therefore runs two Python steps around the usual stages:
+
+  tagger -> germanic-v2-reorder.py nld -> bidix -> rtx -> generator -> germanic-glb-postformat.py
+
+* germanic-v2-reorder.py moves the subject in front of the finite verb and the
+  clause-final verbs (and nicht/niet) next to it, joins separable particles, turns
+  relative clauses into Globasa hu-clauses, um/om ... zu/te V into cel na V, and drops
+  the articles. A clause it does not recognise passes unchanged; set
+  GLB_REORDER_DEBUG=1 to see each one reported as "(fallback: why)".
+  References: Collins, Koehn & Kucerova 2005 (clause restructuring for German),
+  Wikipedia "V2 word order", "German grammar", "German verbs", "Dutch grammar".
+* apertium-glb-nld.nld-glb.rlx (appended to apertium-nld's CG) picks the readings the
+  reorder needs: the finite verb after a subject pronoun, possessives before nouns.
+* apertium-glb-nld.nld-glb.rtx then only sees contiguous verb groups: perfect -> le,
+  future -> xa, conditional -> ger, passive -> be-, modal -> modal na V, imperative -> am.
+* germanic-v2-reorder.py and germanic-glb-postformat.py are identical in
+  apertium-glb-deu and apertium-glb-nld: keep the two copies in step.
+
+Checks: test/v2-examples.txt (one sentence per construction, read by eye) and
+python3 test/score.py nld-glb test/local/nld-glb-pnc.tsv (loose chrF against the
+Pepper & Carrot / UDHR Globasa, a sibling translation; files from parallel_gold.py).

@@ -64,6 +64,10 @@
       <program name="apertium-tagger -g $2">
         <file name="nld-glb.prob"/>
       </program>
+      <program name="python3 -I" debug-suff="reorder">
+        <file name="germanic-v2-reorder.py"/>
+        <arg name="nld"/>
+      </program>
 
       <program name="lsx-proc">
         <file name="nld-glb.autoseq.bin"/>
@@ -92,6 +96,9 @@
       </program>
       <program name="lt-proc -p">
         <file name="nld-glb.autopgen.bin"/>
+      </program>
+      <program name="python3 -I" debug-suff="postformat">
+        <file name="germanic-glb-postformat.py"/>
       </program>
     </pipeline>
   </mode>

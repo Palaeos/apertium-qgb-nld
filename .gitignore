@@ -22,3 +22,5 @@
 /config.in
 /config
 /test/*-output.txt
+/nld-glb.combined.rlx
+/test/local/
