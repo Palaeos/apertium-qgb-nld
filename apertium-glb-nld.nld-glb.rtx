@@ -25,7 +25,9 @@ articles = de het een De Het Een;
 modal = kunnen moeten mogen;
 tense = pres past prs imp inf pp pprs ger;
 finite = pres past prs imp;
-glbt = pres past fut cni inf imp;
+! nar = narrative past: the source imperfectum (past) -> le, which apertium-glb's glb-story.py
+! drops in story mode (AP_SETVAR=story). Perfect constructions keep past.
+glbt = pres past nar fut cni inf imp;
 aspect = prog impf pros perf;
 ptc_type = pp pprs;
 case = nom acc dat gen;
@@ -91,7 +93,7 @@ seq: _;
 !! TAG-REWRITE RULES
 !!!!!!!!!!!!!!!
 
-tense > glbt : pres pres, past past, prs pres, imp imp, inf inf, pp past, pprs pres, ger pres;
+tense > glbt : pres pres, past nar, prs pres, imp imp, inf inf, pp past, pprs pres, ger pres;
 ! Globasa te/tesu is unmarked for sex (he/she); Dutch hij/zij and zijn/haar carry it.
 gender_NLD > gender_GLB : m ut, f ut, mf ut, mfn ut, nt nt, GD GD;
 
@@ -184,9 +186,9 @@ DVP ->
     ! zal/zou + modal: zal moeten gaan -> xa musi na anda
     22: zullen@vaux.[finite] vbmod.inf VP.inf (if (1.tense = past) { u@vbpr.cni _ 2 _ u@vbpr.inf _ %3[tense=""] } else { u@vbpr.fut _ 2 _ u@vbpr.inf _ %3[tense=""] }) |
     ! passive: wordt/werd gebouwd (door ...)
-    20: worden@vaux.[finite] VP.pp (if (1.tense = past) { u@vbpr.past _ be@pfx %2[tense=""] } else { be@pfx %2[tense=""] }) |
-    20: worden@vblex.[finite] VP.pp (if (1.tense = past) { u@vbpr.past _ be@pfx %2[tense=""] } else { be@pfx %2[tense=""] }) |
-    20: worden@vaux.[finite] niet@adv VP.pp (if (1.tense = past) { u@vbpr.past.neg _ be@pfx %3[tense=""] } else { no@adv _ be@pfx %3[tense=""] }) |
+    20: worden@vaux.[finite] VP.pp (if (1.tense = past) { u@vbpr.nar _ be@pfx %2[tense=""] } else { be@pfx %2[tense=""] }) |
+    20: worden@vblex.[finite] VP.pp (if (1.tense = past) { u@vbpr.nar _ be@pfx %2[tense=""] } else { be@pfx %2[tense=""] }) |
+    20: worden@vaux.[finite] niet@adv VP.pp (if (1.tense = past) { u@vbpr.nar.neg _ be@pfx %3[tense=""] } else { no@adv _ be@pfx %3[tense=""] }) |
     ! perfect passive: is gebouwd (zijn + participle of a hebben-verb) -> le be-V
     15: zijn@vbser.[finite] VP.pp { u@vbpr.past _ be@pfx %2[tense=""] } |
     15: zijn@vbser.[finite] niet@adv VP.pp { u@vbpr.past.neg _ be@pfx %3[tense=""] } |
@@ -196,9 +198,9 @@ DVP ->
     ! heeft moeten lezen -> le musi na lyeti
     25: vbhaver.[finite] vbmod.inf VP.inf { u@vbpr.past _ 2 _ u@vbpr.inf _ %3[tense=""] } |
     ! modals: kan/kon zwemmen -> abil na / le abil na; wil (vaux) -> vole na
-    20: vbmod.[finite] VP.inf (if (1.tense = past) { u@vbpr.past _ 1 _ u@vbpr.inf _ %2[tense=""] } else { 1 _ u@vbpr.inf _ %2[tense=""] }) |
-    20: vbmod.[finite] niet@adv VP.inf (if (1.tense = past) { u@vbpr.past.neg _ 1 _ u@vbpr.inf _ %3[tense=""] } else { no@adv _ 1 _ u@vbpr.inf _ %3[tense=""] }) |
-    20: willen@vaux.[finite] VP.inf (if (1.tense = past) { u@vbpr.past _ vole@vblex _ u@vbpr.inf _ %2[tense=""] } else { vole@vblex _ u@vbpr.inf _ %2[tense=""] }) |
+    20: vbmod.[finite] VP.inf (if (1.tense = past) { u@vbpr.nar _ 1 _ u@vbpr.inf _ %2[tense=""] } else { 1 _ u@vbpr.inf _ %2[tense=""] }) |
+    20: vbmod.[finite] niet@adv VP.inf (if (1.tense = past) { u@vbpr.nar.neg _ 1 _ u@vbpr.inf _ %3[tense=""] } else { no@adv _ 1 _ u@vbpr.inf _ %3[tense=""] }) |
+    20: willen@vaux.[finite] VP.inf (if (1.tense = past) { u@vbpr.nar _ vole@vblex _ u@vbpr.inf _ %2[tense=""] } else { vole@vblex _ u@vbpr.inf _ %2[tense=""] }) |
     ! te + infinitive -> na V
     20: te@preadv VP.inf { u@vbpr.inf _ %2[tense=""] } |
     20: te@pr VP.inf { u@vbpr.inf _ %2[tense=""] } |
@@ -206,10 +208,10 @@ DVP ->
     12: VP.imp niet@adv { u@vbpr.imp _ no@adv _ %1[tense=""] } |
     ! a finite verb on its own (with niet)
     10: VP.[finite] niet@adv (if (1.tense = pres or 1.tense = prs) { no@adv _ %1[tense=""] } else { u@vbpr.[1.tense>glbt].neg _ %1[tense=""] }) |
-    10: vbmod.[finite] (if (1.tense = past) { u@vbpr.past _ 1 } else { 1 }) |
+    10: vbmod.[finite] (if (1.tense = past) { u@vbpr.nar _ 1 } else { 1 }) |
     5: VP.[finite] (if (1.tense = pres or 1.tense = prs) { %1[tense=""] } else { u@vbpr.[1.tense>glbt] _ %1[tense=""] }) |
     ! leftovers: an auxiliary the reorder could not pair, a bare infinitive or participle
-    1: vbhaver (if (1.tense = past) { u@vbpr.past _ hare@vblex } else { hare@vblex }) |
+    1: vbhaver (if (1.tense = past) { u@vbpr.nar _ hare@vblex } else { hare@vblex }) |
     1: vaux { 1 } |
     1: VP.inf { %1[tense=""] } |
     1: VP.pp { %1 } |
