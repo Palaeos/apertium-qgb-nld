@@ -63,6 +63,15 @@
     <sdef n="acc"             c="Accusative"/>
     <sdef n="gen"             c="Genitive"/>
 
+    <sdef n="rel"               c="Relative"/>
+    <sdef n="tn"               c="Indefinite pronoun"/>
+    <sdef n="uns"               c="Unstressed"/>
+    <sdef n="an"               c="Animate"/>
+    <sdef n="nn"               c="Inanimate"/>
+    <sdef n="mfn"               c="Any gender"/>
+    <sdef n="ger"               c="Gerund"/>
+    <sdef n="prs"               c="Subjunctive"/>
+    <sdef n="preadv"               c="Pre-adverb"/>
     <sdef n="obj" 	c="Object"/> 
     <sdef n="dobj" 	c="Direct Object"/>
     <sdef n="iobj" 	c="Indirect Object"/>
@@ -209,7 +218,8 @@
 <e><p><l>in<s n = "pr"/></l>   <r>binnenin<s n = "pr"/></r></p></e>
 <e><p><l>in<s n = "pr"/></l>   <r>in<s n = "pr"/></r></p></e>
 <e><p><l>ji<s n = "cnjsub"/></l>   <r>en<s n = "cnjsub"/></r></p></e>
-<e><p><l>kam<s n = "cnjsub"/></l>   <r>of<s n = "cnjsub"/></r></p></e>
+<!-- kam is cnjcoo in apertium-glb, so kam<cnjsub> never generates: kept for glb->nld only -->
+<e r="LR"><p><l>kam<s n = "cnjsub"/></l>   <r>of<s n = "cnjsub"/></r></p></e>
 <e><p><l>ke<s n = "det"/></l>   <r>welk<s n = "det"/></r></p></e>
 <e><p><l>kenumer <s n = "det"/></l>   <r>hoeveel<s n = "det"/></r></p></e>
 <e><p><l>kos<s n = "pr"/></l>   <r>wegens<s n = "pr"/></r></p></e>
@@ -273,7 +283,7 @@
       <e>       <p><l>musi<s n = "vbmod"/></l>   <r>moeten<s n = "vbmod"/></r></p></e>
       <e>       <p><l>vole<s n = "vblex"/></l>   <r>willen<s n = "vbmod"/></r></p></e>
       <e>       <p><l>ingay<s n = "vblex"/></l>   <r>zullen<s n = "vbmod"/></r></p></e>
-      <e>       <p><l><s n = "vblex"/></l>   <r>zullen<s n = "vaux"/></r></p></e>
+      <e>       <p><l>u<s n = "vbpr"/></l>   <r>zullen<s n = "vaux"/></r></p></e>
       <e>       <p><l>harizin<s n = "vblex"/></l>   <r>durfen<s n = "vbmod"/></r></p></e>
       <e>       <p><l>suki<s n = "vblex"/></l>   <r>mogen<s n = "vbmod"/></r></p></e>
 
@@ -1904,6 +1914,78 @@
 <e><p><l>zonali<s n = "adj"/></l>   <r>gewestelijk<s n = "adj"/></r></p></e>
 <e><p><l>zungufolo<s n = "vblex"/></l>   <r>spoorzoeken<s n = "vblex"/></r></p></e>
 <e><p><l>zungufolo<s n = "vblex"/></l>   <r>opsporen<s n = "vblex"/></r></p></e>
+
+<!-- nld->glb function words for the V2 reorder and the rtx (2026-11-19). RL: Dutch->Globasa only.
+     Globasa from the eng-glb bidix through the English equivalent; same targets as apertium-glb-deu. -->
+<!-- auxiliaries: the tense comes from the rtx -->
+<e r="RL"><p><l>u<s n="vbpr"/></l><r>hebben<s n="vbhaver"/></r></p></e>
+<e r="RL"><p><l>u<s n="vbpr"/></l><r>worden<s n="vaux"/></r></p></e>
+<e r="RL"><p><l>u<s n="vbpr"/><s n="inf"/></l><r>te<s n="preadv"/></r></p></e>
+<e r="RL"><p><l>u<s n="vbpr"/><s n="inf"/></l><r>te<s n="pr"/></r></p></e>
+<e r="RL"><p><l>sen<s n="vblex"/></l><r>zijn<s n="vbser"/></r></p></e>
+<e r="RL"><p><l>u<s n="vbpr"/></l><r>zijn<s n="vbhaver"/></r></p></e>
+<e r="RL"><p><l>vole<s n="vblex"/></l><r>willen<s n="vaux"/></r></p></e>
+<!-- relatives and units made by germanic-v2-reorder.py -->
+<e r="RL"><p><l>hu<s n="cnjsub"/></l><r>REL<s n="cnjsub"/><s n="rel"/></r></p></e>
+<e r="RL"><p><l>da<s n="prn"/></l><r>REL<s n="prn"/><s n="rel"/></r></p></e>
+<e r="RL"><p><l>kam<s n="cnjcoo"/></l><r>of<s n="cnjcoo"/><s n="itg"/></r></p></e>
+<e r="RL"><p><l>fal<s n="pr"/></l><r>AGENT<s n="pr"/></r></p></e>
+<e r="RL"><p><l>haki<s n="vblex"/></l><r>HAKI<s n="vblex"/></r></p></e>
+<e r="RL"><p><l>hay<s n="vblex"/></l><r>HAY<s n="vblex"/></r></p></e>
+<e r="RL"><p><l>durki<s n="cnjsub"/></l><r>terwijl<s n="cnjadv"/></r></p></e>
+<!-- relative pronouns: the reorder replaces them by REL units; these keep them in the trimmed analyser -->
+<e r="RL"><p><l>hu<s n="cnjsub"/></l><r>die<s n="rel"/></r></p></e>
+<e r="RL"><p><l>hu<s n="cnjsub"/></l><r>dat<s n="rel"/></r></p></e>
+<e r="RL"><p><l>hu<s n="cnjsub"/></l><r>wie<s n="rel"/></r></p></e>
+<e r="RL"><p><l>hu<s n="cnjsub"/></l><r>wat<s n="rel"/></r></p></e>
+<!-- indirect question "whether": ku kam (word list) -->
+<e r="RL"><p><l>ku<s n="cnjsub"/></l><r>of<s n="cnjsub"/></r></p></e>
+<e r="RL"><p><l>cel<s n="pr"/></l><r>om<s n="cnjsub"/></r></p></e>
+<!-- conjunctions (Dutch subordinators are often cnjadv) -->
+<e r="RL"><p><l>koski<s n="cnjsub"/></l><r>omdat<s n="cnjadv"/></r></p></e>
+<e r="RL"><p><l>fe<b/>hataya<b/>ki<s n="cnjsub"/></l><r>hoewel<s n="cnjsub"/></r></p></e>
+<e r="RL"><p><l>fe<b/>hataya<b/>ki<s n="cnjsub"/></l><r>hoewel<s n="cnjadv"/></r></p></e>
+<e r="RL"><p><l>leki<s n="cnjsub"/></l><r>voordat<s n="cnjadv"/></r></p></e>
+<e r="RL"><p><l>xaki<s n="cnjsub"/></l><r>nadat<s n="cnjadv"/></r></p></e>
+<e r="RL"><p><l>hu<s n="cnjsub"/></l><r>toen<s n="cnjadv"/></r></p></e>
+<e r="RL"><p><l>koski<s n="cnjsub"/></l><r>want<s n="cnjadv"/></r></p></e>
+<e r="RL"><p><l>kom<s n="pr"/></l><r>als<s n="pr"/></r></p></e>
+<e r="RL"><p><l>denseba<s n="adv"/></l><r>dus<s n="adv"/></r></p></e>
+<e r="RL"><p><l>intre<s n="pr"/></l><r>tussen<s n="pr"/></r></p></e>
+<e r="RL"><p><l>dur<s n="pr"/></l><r>tijdens<s n="pr"/></r></p></e>
+<!-- pronouns -->
+<e r="RL"><p><l>ke<s n="prn"/><s n="nt"/><s n="sg"/></l><r>wat<s n="prn"/><s n="itg"/></r></p></e>
+<e r="RL"><p><l>ke<s n="prn"/><s n="ut"/><s n="sg"/></l><r>wie<s n="prn"/><s n="itg"/></r></p></e>
+<e r="RL"><p><l>ren<s n="prn"/><s n="p3"/><s n="ut"/><s n="sg"/></l><r>men<s n="prn"/><s n="tn"/></r></p></e>
+<e r="RL"><p><l>ban<s n="prn"/><s n="ut"/><s n="sg"/></l><r>iemand<s n="prn"/><s n="tn"/></r></p></e>
+<e r="RL"><p><l>nil<s n="prn"/><s n="ut"/><s n="sg"/></l><r>niemand<s n="prn"/><s n="tn"/></r></p></e>
+<e r="RL"><p><l>nil<s n="prn"/><s n="nt"/><s n="sg"/></l><r>niets<s n="prn"/><s n="tn"/></r></p></e>
+<e r="RL"><p><l>ban<s n="prn"/><s n="nt"/><s n="sg"/></l><r>iets<s n="prn"/><s n="tn"/></r></p></e>
+<e r="RL"><p><l>moy<s n="prn"/><s n="nt"/><s n="sg"/></l><r>alles<s n="prn"/><s n="tn"/></r></p></e>
+<e r="RL"><p><l>moy<s n="prn"/><s n="ut"/><s n="sg"/></l><r>ieder<s n="prn"/><s n="tn"/></r></p></e>
+<e r="RL"><p><l>se<s n="prn"/><s n="ref"/><s n="p3"/><s n="ut"/><s n="sg"/></l><r>zich<s n="prn"/><s n="ref"/></r></p></e>
+<e r="RL"><p><l>prpers<s n="prn"/><s n="p1"/><s n="ut"/><s n="sg"/></l><r>prpers<s n="prn"/><s n="obj"/><s n="uns"/><s n="p1"/><s n="mf"/><s n="sg"/></r></p></e>
+<e r="RL"><p><l>prpers<s n="prn"/><s n="p2"/><s n="ut"/><s n="sg"/></l><r>prpers<s n="prn"/><s n="obj"/><s n="uns"/><s n="p2"/><s n="mf"/><s n="sg"/></r></p></e>
+<e r="RL"><p><l>prpers<s n="prn"/><s n="p3"/><s n="ut"/><s n="pl"/></l><r>prpers<s n="prn"/><s n="obj"/><s n="uns"/><s n="p3"/><s n="mf"/><s n="pl"/></r></p></e>
+<!-- determiners -->
+<e r="RL"><p><l>moy<s n="det"/></l><r>elk<s n="det"/></r></p></e>
+<e r="RL"><p><l>moy<s n="det"/></l><r>alle<s n="det"/></r></p></e>
+<e r="RL"><p><l>prpers<s n="det"/><s n="pos"/><s n="p1"/><s n="ut"/><s n="sg"/></l><r>mijn<s n="det"/><s n="pos"/></r></p></e>
+<e r="RL"><p><l>prpers<s n="det"/><s n="pos"/><s n="p3"/><s n="ut"/><s n="sg"/></l><r>zijn<s n="det"/><s n="pos"/></r></p></e>
+<e r="RL"><p><l>prpers<s n="det"/><s n="pos"/><s n="p3"/><s n="ut"/><s n="sg"/></l><r>haar<s n="det"/><s n="pos"/></r></p></e>
+<e r="RL"><p><l>prpers<s n="det"/><s n="pos"/><s n="p1"/><s n="ut"/><s n="pl"/></l><r>onze<s n="det"/><s n="pos"/></r></p></e>
+<e r="RL"><p><l>prpers<s n="det"/><s n="pos"/><s n="p2"/><s n="ut"/><s n="sg"/></l><r>jouw<s n="det"/><s n="pos"/></r></p></e>
+<e r="RL"><p><l>prpers<s n="det"/><s n="pos"/><s n="p3"/><s n="ut"/><s n="pl"/></l><r>hun<s n="det"/><s n="pos"/></r></p></e>
+<e r="RL"><p><l><s n="det"/></l><r>het<s n="det"/><s n="def"/></r></p></e>
+<!-- adverbs -->
+<e r="RL"><p><l>jaledin<s n="n"/><s n="nt"/></l><r>gisteren<s n="adv"/></r></p></e>
+<e r="RL"><p><l>nundin<s n="n"/><s n="nt"/></l><r>vandaag<s n="adv"/></r></p></e>
+<e r="RL"><p><l>jaxadin<s n="n"/><s n="nt"/></l><r>morgen<s n="adv"/></r></p></e>
+<e r="RL"><p><l>ripul<s n="adv"/></l><r>weer<s n="adv"/></r></p></e>
+<e r="RL"><p><l>moywatu<s n="adv"/></l><r>altijd<s n="adv"/></r></p></e>
+<e r="RL"><p><l>nilwatu<s n="adv"/></l><r>nooit<s n="adv"/></r></p></e>
+<e r="RL"><p><l>si<s n="adv"/></l><r>ja<s n="adv"/></r></p></e>
+<e r="RL"><p><l>no<s n="adv"/></l><r>nee<s n="adv"/></r></p></e>
 
 <!-- Autogenerated common words -->
 <e r="RL"><p><l>abakus<s n="n"/><s n="nt"/></l>   <r>abacus<s n="n"/><s n="m"/></r></p></e>
