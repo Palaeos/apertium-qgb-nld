@@ -28,3 +28,23 @@ SELECT GlbSubjPrn IF (0 ("<je>"i)) (-1 Verb + GlbFin) ;
 # possessive determiner, not zijn<vbser> / haar<n>.
 SELECT DetPos IF (1C N) ;
 SELECT DetPos IF (1 Adj) (2C N) ;
+
+# Presentative er (ANS 8.6.3): "Er staat iemand voor de deur" - after clause-initial er the
+# finite verb follows (V2), so staat is the verb, not the noun.
+SELECT Verb + GlbFin IF (-1 ("er"i)) (-2 GlbClauseStart) ;
+
+# "aan het werken" (ANS 18.5.5.2): after aan het the word is the infinitive, not a plural noun.
+SELECT (vblex inf) IF (-1 ("<het>"i)) (-2 ("<aan>"i)) ;
+SELECT (det def nt) IF (0 ("<het>"i)) (-1 ("<aan>"i)) (1 (vblex inf)) ;
+
+# ze/zij: singular before a singular finite verb, plural before a plural one.
+SELECT (prn subj sg) IF (0 (prn subj pl)) (1 Verb + GlbFin + (sg)) ;
+SELECT (prn subj pl) IF (0 (prn subj sg)) (1 Verb + GlbFin + (pl)) ;
+
+# "om dat te zeggen": dat directly before te + infinitive is the demonstrative pronoun.
+SELECT (prn dem) IF (0 ("<dat>"i)) (1 ("<te>"i)) (2 (vblex inf)) ;
+
+# staat/staan after a noun is the verb (De kop staat op de tafel), not de staat ("state").
+SELECT Verb IF (0 ("<staat>"i) OR ("<staan>"i) OR ("<stond>"i) OR ("<stonden>"i)) (-1 N) ;
+# door before a determiner, possessive or noun is the preposition (door het bos), not de deur.
+SELECT (pr) IF (0 ("<door>"i)) (1 Det OR DetPos OR N) ;

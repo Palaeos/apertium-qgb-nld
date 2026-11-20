@@ -1932,6 +1932,42 @@
 <e r="RL"><p><l>fal<s n="pr"/></l><r>AGENT<s n="pr"/></r></p></e>
 <e r="RL"><p><l>haki<s n="vblex"/></l><r>HAKI<s n="vblex"/></r></p></e>
 <e r="RL"><p><l>hay<s n="vblex"/></l><r>HAY<s n="vblex"/></r></p></e>
+<!-- verbs with governed prepositions (kijken naar, wachten op) and others the probe lacked -->
+<e r="RL"><p><l>oko<s n="vblex"/></l><r>kijken<s n="vblex"/></r></p></e>
+<e r="RL"><p><l>intizar<s n="vblex"/></l><r>wachten<s n="vblex"/></r></p></e>
+<e r="RL"><p><l>gulun<s n="vblex"/></l><r>rollen<s n="vblex"/></r></p></e>
+<e r="RL"><p><l>randevu<s n="vblex"/></l><r>ontmoeten<s n="vblex"/></r></p></e>
+<!-- Dutch prepositions by sense (heardutchhere.net, Prepositions + Disambiguation pages);
+     nld-glb.lrx picks the sense from the verb before or the noun after -->
+<e r="RL"><p><l>per<s n="pr"/></l><r>op<s n="pr"/></r></p></e>
+<e r="RL"><p><l>fe<s n="pr"/></l><r>aan<s n="pr"/></r></p></e>
+<e r="RL"><p><l>per<s n="pr"/></l><r>aan<s n="pr"/></r></p></e>
+<e r="RL"><p><l>tem<s n="pr"/></l><r>aan<s n="pr"/></r></p></e>
+<e r="RL"><p><l>tas<s n="pr"/></l><r>voor<s n="pr"/></r></p></e>
+<e r="RL"><p><l>lefe<s n="pr"/></l><r>voor<s n="pr"/></r></p></e>
+<e r="RL"><p><l>tras<s n="pr"/></l><r>over<s n="pr"/></r></p></e>
+<e r="RL"><p><l>pas<s n="pr"/></l><r>door<s n="pr"/></r></p></e>
+<e r="RL"><p><l>fe<b/>comen<b/>de<s n="pr"/></l><r>naast<s n="pr"/></r></p></e>
+<e r="RL"><p><l>fe<b/>muka<b/>de<s n="pr"/></l><r>tegenover<s n="pr"/></r></p></e>
+<e r="RL"><p><l>fol<s n="pr"/></l><r>langs<s n="pr"/></r></p></e>
+<e r="RL"><p><l>ex<s n="pr"/></l><r>buiten<s n="pr"/></r></p></e>
+<e r="RL"><p><l>in<s n="pr"/></l><r>binnen<s n="pr"/></r></p></e>
+<e r="RL"><p><l>xafe<s n="pr"/></l><r>na<s n="pr"/></r></p></e>
+<e r="RL"><p><l>tem<s n="pr"/></l><r>om<s n="pr"/></r></p></e>
+<e r="RL"><p><l>el<s n="pr"/></l><r>naar<s n="pr"/></r></p></e>
+<e r="RL"><p><l>tem<s n="pr"/></l><r>naar<s n="pr"/></r></p></e>
+<e r="RL"><p><l>tas<s n="pr"/></l><r>tegen<s n="pr"/></r></p></e>
+<e r="RL"><p><l>el<s n="pr"/></l><r>op<s n="pr"/></r></p></e>
+<e r="RL"><p><l>ton<s n="pr"/></l><r>bij<s n="pr"/></r></p></e>
+<!-- Dutch progressive (zijn aan het / zitten, liggen, staan, lopen, hangen te + infinitive):
+     the reorder makes the finite verb PROG<vaux>; the rtx gives nun nun / le nun -->
+<e r="RL"><p><l>u<s n="vbpr"/></l><r>PROG<s n="vaux"/></r></p></e>
+<!-- posture verbs (ANS 18.5.4.2): as main verbs they keep their meaning -->
+<e r="RL"><p><l>side<s n="vblex"/></l><r>zitten<s n="vblex"/></r></p></e>
+<e r="RL"><p><l>leta<s n="vblex"/></l><r>liggen<s n="vblex"/></r></p></e>
+<e r="RL"><p><l>pende<s n="vblex"/></l><r>hangen<s n="vblex"/></r></p></e>
+<!-- er: presentative er is dropped by the reorder (ANS 8.6.3); locative er (ANS 8.6.2) = there -->
+<e r="RL"><p><l>denloka<s n="adv"/></l><r>er<s n="adv"/></r></p></e>
 <e r="RL"><p><l>durki<s n="cnjsub"/></l><r>terwijl<s n="cnjadv"/></r></p></e>
 <!-- relative pronouns: the reorder replaces them by REL units; these keep them in the trimmed analyser -->
 <e r="RL"><p><l>hu<s n="cnjsub"/></l><r>die<s n="rel"/></r></p></e>

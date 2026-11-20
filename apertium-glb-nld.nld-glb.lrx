@@ -1,5 +1,163 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rules glob="star">
+  <!-- met: with -> yon by default (instrument; people get ton in the shared step) -->
+  <rule weight="1.0"><match lemma="met" tags="pr"><select lemma="yon"/></match></rule>
+  <!-- the same governed choices with an object between verb and preposition
+       (Bob geeft het aan Els, Hij zegt het tegen mij) -->
+  <rule weight="2.5">
+    <or><match lemma="geven" tags="vblex.*"/><match lemma="sturen" tags="vblex.*"/><match lemma="zeggen" tags="vblex.*"/><match lemma="vertellen" tags="vblex.*"/><match lemma="schrijven" tags="vblex.*"/><match lemma="vragen" tags="vblex.*"/><match lemma="tonen" tags="vblex.*"/><match lemma="laten" tags="vblex.*"/><match lemma="lenen" tags="vblex.*"/><match lemma="verkopen" tags="vblex.*"/><match lemma="betalen" tags="vblex.*"/><match lemma="brengen" tags="vblex.*"/><match lemma="beloven" tags="vblex.*"/><match lemma="uitleggen" tags="vblex.*"/><match lemma="voorstellen" tags="vblex.*"/><match lemma="melden" tags="vblex.*"/></or>
+    <match/>
+    <match lemma="aan" tags="pr"><select lemma="tas"/></match>
+  </rule>
+  <rule weight="2.5">
+    <or><match lemma="geven" tags="vblex.*"/><match lemma="sturen" tags="vblex.*"/><match lemma="zeggen" tags="vblex.*"/><match lemma="vertellen" tags="vblex.*"/><match lemma="schrijven" tags="vblex.*"/><match lemma="vragen" tags="vblex.*"/><match lemma="tonen" tags="vblex.*"/><match lemma="laten" tags="vblex.*"/><match lemma="lenen" tags="vblex.*"/><match lemma="verkopen" tags="vblex.*"/><match lemma="betalen" tags="vblex.*"/><match lemma="brengen" tags="vblex.*"/><match lemma="beloven" tags="vblex.*"/><match lemma="uitleggen" tags="vblex.*"/><match lemma="voorstellen" tags="vblex.*"/><match lemma="melden" tags="vblex.*"/></or>
+    <match/><match/>
+    <match lemma="aan" tags="pr"><select lemma="tas"/></match>
+  </rule>
+  <rule weight="2.0">
+    <or><match lemma="zeggen" tags="vblex.*"/><match lemma="praten" tags="vblex.*"/><match lemma="spreken" tags="vblex.*"/><match lemma="schreeuwen" tags="vblex.*"/><match lemma="roepen" tags="vblex.*"/><match lemma="fluisteren" tags="vblex.*"/><match lemma="liegen" tags="vblex.*"/></or>
+    <match/>
+    <match lemma="tegen" tags="pr"><select lemma="tas"/></match>
+  </rule>
+  <rule weight="2.0">
+    <or><match lemma="zeggen" tags="vblex.*"/><match lemma="praten" tags="vblex.*"/><match lemma="spreken" tags="vblex.*"/><match lemma="schreeuwen" tags="vblex.*"/><match lemma="roepen" tags="vblex.*"/><match lemma="fluisteren" tags="vblex.*"/><match lemma="liegen" tags="vblex.*"/></or>
+    <match/><match/>
+    <match lemma="tegen" tags="pr"><select lemma="tas"/></match>
+  </rule>
+  <rule weight="2.0">
+    <or><match lemma="wachten" tags="vblex.*"/><match lemma="rekenen" tags="vblex.*"/><match lemma="letten" tags="vblex.*"/></or>
+    <match/>
+    <match lemma="op" tags="pr"><select lemma="el"/></match>
+  </rule>
+  <rule weight="2.0">
+    <or><match lemma="wachten" tags="vblex.*"/><match lemma="rekenen" tags="vblex.*"/><match lemma="letten" tags="vblex.*"/></or>
+    <match/><match/>
+    <match lemma="op" tags="pr"><select lemma="el"/></match>
+  </rule>
+  <rule weight="2.0">
+    <or><match lemma="kijken" tags="vblex.*"/><match lemma="luisteren" tags="vblex.*"/><match lemma="zoeken" tags="vblex.*"/></or>
+    <match/>
+    <match lemma="naar" tags="pr"><select lemma="el"/></match>
+  </rule>
+  <rule weight="2.0">
+    <or><match lemma="kijken" tags="vblex.*"/><match lemma="luisteren" tags="vblex.*"/><match lemma="zoeken" tags="vblex.*"/></or>
+    <match/><match/>
+    <match lemma="naar" tags="pr"><select lemma="el"/></match>
+  </rule>
+  <!-- vanwege, wegens = because of -> kos (heardutchhere: door/vanwege 'because of') -->
+  <rule weight="1.0"><match lemma="vanwege" tags="pr"><select lemma="kos"/></match></rule>
+  <rule weight="1.0"><match lemma="wegens" tags="pr"><select lemma="kos"/></match></rule>
+  <!-- Dutch prepositions by sense (heardutchhere.net: Prepositions page and the Disambiguation
+       pages for voor, door, van, over, om). Globasa: Xwexi 03.gramati/03. A time noun after
+       op/in/... becomes fe in the shared step (glb-story.py), not here. -->
+  <rule weight="1.0">
+    <match lemma="op" tags="pr"><select lemma="per"/></match>
+  </rule>
+  <rule weight="2.0">
+    <match lemma="op" tags="pr"><select lemma="fe"/></match>
+    <or><match lemma="werk"/><match lemma="school"/><match lemma="kantoor"/><match lemma="markt"/><match lemma="universiteit"/><match lemma="feest"/><match lemma="straat"/><match lemma="plein"/><match lemma="station"/><match lemma="vakantie"/><match lemma="reis"/><match lemma="bezoek"/><match lemma="zolder"/><match lemma="boerderij"/><match lemma="vliegveld"/><match lemma="eiland"/><match lemma="televisie"/><match lemma="radio"/><match lemma="internet"/></or>
+  </rule>
+  <rule weight="2.0">
+    <or><match lemma="wachten" tags="vblex.*"/><match lemma="rekenen" tags="vblex.*"/><match lemma="letten" tags="vblex.*"/><match lemma="passen" tags="vblex.*"/><match lemma="hopen" tags="vblex.*"/><match lemma="antwoorden" tags="vblex.*"/><match lemma="reageren" tags="vblex.*"/></or>
+    <match lemma="op" tags="pr"><select lemma="el"/></match>
+  </rule>
+  <rule weight="1.0">
+    <match lemma="aan" tags="pr"><select lemma="fe"/></match>
+  </rule>
+  <rule weight="2.0">
+    <match lemma="aan" tags="pr"><select lemma="per"/></match>
+    <or><match lemma="muur"/><match lemma="plafond"/><match lemma="haak"/><match lemma="boom"/><match lemma="wand"/><match lemma="deur"/><match lemma="kapstok"/><match lemma="spijker"/><match lemma="lijn"/></or>
+  </rule>
+  <rule weight="2.5">
+    <or><match lemma="geven" tags="vblex.*"/><match lemma="sturen" tags="vblex.*"/><match lemma="zeggen" tags="vblex.*"/><match lemma="vertellen" tags="vblex.*"/><match lemma="schrijven" tags="vblex.*"/><match lemma="vragen" tags="vblex.*"/><match lemma="tonen" tags="vblex.*"/><match lemma="laten" tags="vblex.*"/><match lemma="lenen" tags="vblex.*"/><match lemma="verkopen" tags="vblex.*"/><match lemma="betalen" tags="vblex.*"/><match lemma="brengen" tags="vblex.*"/><match lemma="beloven" tags="vblex.*"/><match lemma="uitleggen" tags="vblex.*"/><match lemma="voorstellen" tags="vblex.*"/><match lemma="geven" tags="vblex.*"/><match lemma="doorgeven" tags="vblex.*"/><match lemma="melden" tags="vblex.*"/><match lemma="verkopen" tags="vblex.*"/></or>
+    <match lemma="aan" tags="pr"><select lemma="tas"/></match>
+  </rule>
+  <rule weight="2.5">
+    <or><match lemma="denken" tags="vblex.*"/><match lemma="herinneren" tags="vblex.*"/><match lemma="twijfelen" tags="vblex.*"/></or>
+    <match lemma="aan" tags="pr"><select lemma="tem"/></match>
+  </rule>
+  <rule weight="1.0">
+    <match lemma="voor" tags="pr"><select lemma="tas"/></match>
+  </rule>
+  <rule weight="2.0">
+    <or><match lemma="staan" tags="vblex.*"/><match lemma="zitten" tags="vblex.*"/><match lemma="liggen" tags="vblex.*"/><match lemma="hangen" tags="vblex.*"/><match lemma="wachten" tags="vblex.*"/><match lemma="stoppen" tags="vblex.*"/><match lemma="parkeren" tags="vblex.*"/><match lemma="stilstaan" tags="vblex.*"/><match lemma="zijn" tags="vblex.*"/></or>
+    <match lemma="voor" tags="pr"><select lemma="fe fronta de"/></match>
+  </rule>
+  <rule weight="2.5">
+    <match lemma="voor" tags="pr"><select lemma="lefe"/></match>
+    <or><match lemma="oorlog"/><match lemma="ontbijt"/><match lemma="eten"/><match lemma="middag"/><match lemma="avond"/><match lemma="nacht"/><match lemma="ochtend"/><match lemma="Kerstmis"/><match lemma="Pasen"/><match lemma="vertrek"/><match lemma="aankomst"/><match lemma="storm"/><match lemma="voorstelling"/><match lemma="begin"/><match lemma="einde"/><match lemma="les"/><match lemma="vergadering"/><match lemma="dood"/><match lemma="geboorte"/><match lemma="uur"/><match lemma="jaar"/><match lemma="week"/><match lemma="maand"/><match lemma="dag"/><match lemma="zonsopgang"/><match lemma="zonsondergang"/><match lemma="examen"/><match lemma="school"/></or>
+  </rule>
+  <rule weight="1.0">
+    <match lemma="over" tags="pr"><select lemma="tem"/></match>
+  </rule>
+  <rule weight="2.0">
+    <match lemma="over" tags="pr"><select lemma="tras"/></match>
+    <or><match lemma="brug"/><match lemma="rivier"/><match lemma="gracht"/><match lemma="straat"/><match lemma="weg"/><match lemma="zee"/><match lemma="muur"/><match lemma="schutting"/><match lemma="berg"/><match lemma="dijk"/><match lemma="grens"/><match lemma="water"/><match lemma="veld"/><match lemma="plein"/><match lemma="hek"/><match lemma="heuvel"/><match lemma="oceaan"/><match lemma="kanaal"/><match lemma="sloot"/><match lemma="drempel"/><match lemma="land"/></or>
+  </rule>
+  <rule weight="2.0">
+    <or><match lemma="lopen" tags="vblex.*"/><match lemma="rijden" tags="vblex.*"/><match lemma="springen" tags="vblex.*"/><match lemma="zwemmen" tags="vblex.*"/><match lemma="vliegen" tags="vblex.*"/><match lemma="varen" tags="vblex.*"/><match lemma="klimmen" tags="vblex.*"/><match lemma="gaan" tags="vblex.*"/><match lemma="kruipen" tags="vblex.*"/><match lemma="wandelen" tags="vblex.*"/><match lemma="fietsen" tags="vblex.*"/></or>
+    <match lemma="over" tags="pr"><select lemma="tras"/></match>
+  </rule>
+  <rule weight="1.0">
+    <match lemma="door" tags="pr"><select lemma="pas"/></match>
+  </rule>
+  <rule weight="2.0">
+    <or><match lemma="gaan" tags="vblex.*"/><match lemma="draaien" tags="vblex.*"/></or>
+    <match lemma="om" tags="pr"><select lemma="tem"/></match>
+  </rule>
+  <rule weight="1.0">
+    <match lemma="naar" tags="pr"><select lemma="cel"/></match>
+  </rule>
+  <rule weight="2.0">
+    <or><match lemma="kijken" tags="vblex.*"/><match lemma="luisteren" tags="vblex.*"/><match lemma="zoeken" tags="vblex.*"/><match lemma="staren" tags="vblex.*"/><match lemma="verlangen" tags="vblex.*"/></or>
+    <match lemma="naar" tags="pr"><select lemma="el"/></match>
+  </rule>
+  <rule weight="2.0">
+    <or><match lemma="vragen" tags="vblex.*"/><match lemma="informeren" tags="vblex.*"/></or>
+    <match lemma="naar" tags="pr"><select lemma="tem"/></match>
+  </rule>
+  <rule weight="1.0">
+    <match lemma="tegen" tags="pr"><select lemma="anti"/></match>
+  </rule>
+  <rule weight="2.0">
+    <or><match lemma="zeggen" tags="vblex.*"/><match lemma="praten" tags="vblex.*"/><match lemma="spreken" tags="vblex.*"/><match lemma="schreeuwen" tags="vblex.*"/><match lemma="roepen" tags="vblex.*"/><match lemma="fluisteren" tags="vblex.*"/><match lemma="liegen" tags="vblex.*"/></or>
+    <match lemma="tegen" tags="pr"><select lemma="tas"/></match>
+  </rule>
+  <rule weight="1.0">
+    <match lemma="van" tags="pr"><select lemma="de"/></match>
+  </rule>
+  <rule weight="2.0">
+    <or><match lemma="komen" tags="vblex.*"/><match lemma="vallen" tags="vblex.*"/><match lemma="springen" tags="vblex.*"/><match lemma="vertrekken" tags="vblex.*"/><match lemma="rollen" tags="vblex.*"/><match lemma="halen" tags="vblex.*"/><match lemma="nemen" tags="vblex.*"/><match lemma="lopen" tags="vblex.*"/><match lemma="rijden" tags="vblex.*"/><match lemma="vliegen" tags="vblex.*"/><match lemma="gaan" tags="vblex.*"/><match lemma="weggaan" tags="vblex.*"/><match lemma="afvallen" tags="vblex.*"/><match lemma="stappen" tags="vblex.*"/></or>
+    <match lemma="van" tags="pr"><select lemma="of"/></match>
+  </rule>
+  <rule weight="1.0">
+    <match lemma="uit" tags="pr"><select lemma="of"/></match>
+  </rule>
+  <rule weight="1.0">
+    <match lemma="bij" tags="pr"><select lemma="fe"/></match>
+  </rule>
+  <rule weight="1.0">
+    <match lemma="in" tags="pr"><select lemma="in"/></match>
+  </rule>
+  <!-- om (preposition) is "around" -> wey by default (round the house, om de hoek).
+       Clock times take fe: om drie uur, om half vier, om middernacht (ANS 9: om + time).
+       Verbs that govern om for what is asked for take fe: vragen/verzoeken/smeken om hulp.
+       The om of om ... te is a conjunction, handled by germanic-v2-reorder.py, not here. -->
+  <rule weight="1.0">
+    <match lemma="om" tags="pr"><select lemma="wey"/></match>
+  </rule>
+  <rule weight="2.0">
+    <match lemma="om" tags="pr"><select lemma="fe"/></match>
+    <match tags="num.*"/>
+  </rule>
+  <rule weight="2.0">
+    <match lemma="om" tags="pr"><select lemma="fe"/></match>
+    <or><match lemma="half"/><match lemma="kwart"/><match lemma="middernacht"/><match lemma="middag"/></or>
+  </rule>
+  <rule weight="2.0">
+    <or><match lemma="vragen" tags="vblex.*"/><match lemma="verzoeken" tags="vblex.*"/><match lemma="smeken" tags="vblex.*"/><match lemma="bidden" tags="vblex.*"/><match lemma="roepen" tags="vblex.*"/></or>
+    <match lemma="om" tags="pr"><select lemma="fe"/></match>
+  </rule>
   <!--
     This rule chooses "energía" as the translation of "power" when it is preceded by "wind".
     Add your own rules within <rule> here, using the resources below as a guide

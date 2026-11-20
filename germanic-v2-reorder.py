@@ -436,7 +436,15 @@ def main_clause(toks, s, e, after_sub, question):
         if not L["case"] and vf_is_subj:
             # Dutch: "Dat boek heb ik gelezen" - a subject pronoun right after the verb
             nxt = toks[f + 1] if f + 1 < mid_end else None
-            if nxt is not None and nxt.cat == "prn" and "subj" in nxt.tags:
+            v0 = vorfeld[0]
+            # ...unless the first constituent is itself a nominative-only pronoun: ik, wij/we
+            # (p1) and hij (p3 m); "Ik heb het gedaan" (het, ze, je are also objects)
+            nom_only = (len(vorfeld) == 1 and v0.cat == "prn" and "subj" in v0.tags
+                        and ("p1" in v0.tags or ("p3" in v0.tags and "m" in v0.tags)))
+            # a name first and het after the verb: "Bob geeft het aan Els" (het is the object)
+            nom_only = nom_only or (len(vorfeld) == 1 and (v0.cat == "np" or (
+                v0.unknown and v0.lemma[:1].isupper())) and nxt is not None and "nt" in nxt.tags)
+            if nxt is not None and nxt.cat == "prn" and "subj" in nxt.tags and not nom_only:
                 vf_is_subj = False
         if not vf_is_subj:
             sp = find_subject(toks, f + 1, mid_end)
@@ -529,11 +537,49 @@ def relative(toks, s, e, pr, rel, intro_end, mid_end, verbs):
             + toks[sp[1]:mid_end] + [rel_tok("da")])
 
 
+# [ANS 10.3.2.3, 19.3.3] the om of om ... te is "het grammatisch verbindende om", a conjunction
+# with no meaning of its own (the preposition om, "around" = wey, is a different word). te gives
+# Globasa na. The purpose reading (cel) comes from the clause's function, not from om: an
+# adverbial of purpose (Ik heb het gedaan om hem te helpen) -> cel na. A clause that only
+# completes a noun (tijd om te lezen), an adjective (moeilijk om, te moe om, genoeg om) or a verb
+# (proberen/beloven (om) ... te) gets no cel: om is dropped and te gives na.
+OM_NOUNS = {"tijd", "reden", "kans", "mogelijkheid", "zin", "moeite", "recht", "plaats", "plek",
+            "manier", "gelegenheid", "behoefte", "neiging", "poging", "besluit", "plan", "opdracht",
+            "beslissing", "belofte", "wens", "angst", "durf", "lust", "geduld", "macht", "kracht",
+            "iets", "niets", "wat", "veel", "weinig", "genoeg", "niks"}
+OM_VERBS = {"proberen", "pogen", "trachten", "beloven", "besluiten", "weigeren", "vergeten",
+            "hopen", "durven", "wensen", "verlangen", "vragen", "beginnen", "ophouden", "stoppen",
+            "leren", "toestaan", "verbieden", "aanraden", "voorstellen", "dreigen", "afspreken",
+            "kiezen", "overwegen", "vrezen", "weten", "nalaten", "verzoeken", "dwingen"}
+
+
+def om_is_purpose(toks, s):
+    """Is the om at toks[s] the purpose om (cel na)? Uncertain cases count as purpose, the
+    reading om must have when nothing before it governs the clause."""
+    prev = toks[s - 1] if s > 0 else None
+    if prev is None or is_boundary(prev):
+        return True
+    low = prev.low()
+    if prev.cat == "adj" or low == "genoeg":
+        return False                    # moeilijk om, te moe om, groot genoeg om
+    if low in OM_NOUNS and prev.cat in ("n", "prn", "adv", "det", None):
+        return False                    # tijd om te lezen, iets om te schrijven
+    if is_verb(prev) and low in OM_VERBS:
+        return False                    # ik probeer om ... te lezen
+    if prev.cat in ("adv", "pr") and low.startswith(("er", "daar")) and len(low) > 3:
+        return False                    # ik verlang ernaar om ...
+    return True
+
+
 def inf_clause(toks, s, e):
     """[C05] infinitives: (um) ... zu V -> (um) zu V ... -> (cel) na V ..."""
     intro_end = s + 1 if toks[s].low() in L["inf_intro"] else s
     if intro_end > s and toks[s].low() in ("um", "om"):
-        toks[s].tags = ["cnjsub"]       # um ... zu = in order to -> cel (na)
+        if LANG == "nld" and not om_is_purpose(toks, s):
+            drop(toks[s], toks)
+            s += 1                      # connective om: dropped; te still gives na
+        else:
+            toks[s].tags = ["cnjsub"]   # purpose clause: om<cnjsub> -> cel (bidix), te -> na
     b = tail_cluster(toks, intro_end, e, allow_finite=False)
     run = toks[b:e]
     zus = [t for t in run if is_zu(t)]
@@ -585,7 +631,13 @@ def split_embedded(toks, s, e):
       - a relative: die/dat right after a noun, its clause ending in the segment's last
         finite verb (De man die ik zag, slaapt): [De man] [die ik zag]
       - om/um ... te/zu + infinitive at the end (Zij werkt om geld te verdienen):
-        [Zij werkt] [om geld te verdienen]"""
+        [Zij werkt] [om geld te verdienen]
+      - a subordinator with a finite verb on both sides (Dutch writes no comma before dat,
+        omdat, of: Ik denk dat ze zal komen): [Ik denk] [dat ze zal komen]"""
+    for k in range(s + 1, e - 1):
+        if (toks[k].cat == "cnjsub" and any(is_finite(x) for x in toks[s:k])
+                and any(is_finite(x) for x in toks[k + 1:e])):
+            return [(s, k)] + split_embedded(toks, k, e)
     for k in range(s + 1, e - 1):
         t = toks[k]
         if t.cat == "pr" and k + 1 < e and is_rel(toks[k + 1]) and toks[k - 1].cat in NP_HEAD \
@@ -598,8 +650,11 @@ def split_embedded(toks, s, e):
             if not is_rel(t):
                 t.tags = ["rel"] + [x for x in t.tags if x not in ("det", "prn", "dem")]
             return [(s, k), (k, e)]
-    if e - s > 3 and is_zu(toks[e - 2]) and "inf" in toks[e - 1].tags:
-        for k in range(e - 3, s, -1):
+    z = e - 1
+    while z > s and is_verb(toks[z]) and "inf" in toks[z].tags:
+        z -= 1                          # te + one or more infinitives (te kunnen kopen)
+    if e - s > 3 and z < e - 1 and is_zu(toks[z]):
+        for k in range(z - 1, s, -1):
             t = toks[k]
             if t.low() in L["inf_intro"] and t.cat in ("pr", "cnjsub", "adv") and \
                     any(is_finite(x) for x in toks[s:k]):
@@ -639,6 +694,9 @@ def existential(toks):
             pair = (nxt, t)
         elif nxt is not None and is_finite(t) and t.low() == verb and nxt.low() == pron:
             pair = (t, nxt)
+        if pair and any(is_verb(x) and "pp" in x.tags for x in clause_rest(toks, k + 2)):
+            # "Wat is er gebeurd?": zijn + participle is a perfect, not an existential
+            pair = None
         if pair:
             v, p = pair
             v.lemma, v.tags[0] = "HAY", "vblex"
@@ -651,9 +709,176 @@ def existential(toks):
     return out
 
 
+def clause_rest(toks, k):
+    """The tokens from k up to the next boundary."""
+    out = []
+    while k < len(toks) and not is_boundary(toks[k]):
+        out.append(toks[k])
+        k += 1
+    return out
+
+
+def segments(toks):
+    """(start, end) spans between boundary tokens."""
+    out, start = [], 0
+    for k, t in enumerate(toks):
+        if is_boundary(t):
+            if k > start:
+                out.append((start, k))
+            start = k + 1
+    if start < len(toks):
+        out.append((start, len(toks)))
+    return out
+
+
+# [ANS 18.5.4.2] liggen, zitten, hangen, staan, lopen + (te) infinitive: posture, and "dat de
+# werking voortduurt" (often weakened to "bezig zijn met"). [ANS 18.5.4.24] te wachten/gebeuren/
+# doen/bezien staan are fixed expressions with another meaning.
+POSTURE = {"zitten", "liggen", "staan", "lopen", "hangen"}
+STAAN_FIXED = {"wachten", "gebeuren", "doen", "bezien"}
+# [ANS 8.6.3.2] the subject after presentative er is indefinite
+INDEF = {"een", "geen", "iemand", "niemand", "iets", "niets", "wat", "veel", "weinig", "enkele",
+         "sommige", "meer", "minder", "allerlei", "genoeg"}
+
+
+def dutch_aspect(toks):
+    """Dutch aspect and future periphrases, before the reorder, as auxiliaries the rtx knows:
+      * zijn aan het + infinitive [ANS 18.5.4.15, 18.5.5.2: 'bezig zijn met']   -> PROG<vaux>
+      * zitten/liggen/staan/lopen/hangen (te) + infinitive [ANS 18.5.4.2]      -> PROG<vaux>
+      * present gaan + infinitive [ANS 18.5.4.3.iii: movement, inchoative and plain future
+        all place the event after the moment of speaking]                       -> zullen<vaux>
+    PROG becomes the Globasa present/past active (nun nun, le nun: xwexi 07). Only a clause
+    with exactly one finite verb is touched; anything else is left as it was."""
+    if LANG != "nld":
+        return toks
+    dropped = set()
+    spans = []
+    for s, e in segments(toks):
+        # a subordinator, relative or coordinator starts a new clause (dat hij aan het werken is)
+        cuts = [k for k in range(s + 1, e)
+                if toks[k].cat in ("cnjsub", "cnjadv", "rel") or "rel" in toks[k].tags
+                or toks[k].low() in L["coord"]]
+        bounds = [s] + cuts + [e]
+        spans += [(a, z) for a, z in zip(bounds, bounds[1:]) if z > a]
+    for s, e in spans:
+        seg = toks[s:e]
+        fins = [t for t in seg if is_finite(t)]
+        if len(fins) != 1:
+            continue
+        fin = fins[0]
+        lem = fin.low()
+        intro = any(t.low() in L["inf_intro"] for t in seg)
+        done = False
+        if lem == L["be"]:
+            for k in range(s, e - 2):
+                a, h, v = toks[k], toks[k + 1], toks[k + 2]
+                # het: the tagger lemmatises it as de<det><def><nt>
+                if (a.low() == "aan" and (h.low() == "het" or (h.low() == "de" and "nt" in h.tags))
+                        and v.cat == "vblex"
+                        and ("inf" in v.tags or "ger" in v.tags)):
+                    fin.lemma, fin.tags[0] = "PROG", "vaux"
+                    v.tags = ["vblex", "inf"]
+                    for x in (a, h):
+                        drop(x, toks)
+                        dropped.add(id(x))
+                    done = True
+                    break
+        if not done and lem in POSTURE and not intro:
+            for k in range(s, e - 1):
+                te, v = toks[k], toks[k + 1]
+                if is_zu(te) and v.cat == "vblex" and "inf" in v.tags:
+                    if lem == "staan" and v.low() in STAAN_FIXED:
+                        break
+                    fin.lemma, fin.tags[0] = "PROG", "vaux"
+                    drop(te, toks)
+                    dropped.add(id(te))
+                    done = True
+                    break
+        if not done and lem == "gaan" and L["present"] in fin.tags and not intro:
+            k = next(i for i in range(s, e) if toks[i] is fin)
+            if any(t.cat == "vblex" and "inf" in t.tags and not (i > s and is_zu(toks[i - 1]))
+                   for i, t in ((i, toks[i]) for i in range(k + 1, e))):
+                fin.lemma, fin.tags[0] = "zullen", "vaux"
+    return [t for t in toks if id(t) not in dropped]
+
+
+def dat_pronoun(toks):
+    """"om dat te zeggen": dat right before te + infinitive is the object pronoun, not the
+    conjunction (the trimmed analyser keeps only dat<cnjsub> and dat<rel> there)."""
+    if LANG != "nld":
+        return
+    for k in range(len(toks) - 2):
+        t = toks[k]
+        if (t.low() == "dat" and t.cat in ("cnjsub", "rel") and is_zu(toks[k + 1])
+                and is_verb(toks[k + 2]) and "inf" in toks[k + 2].tags):
+            t.lemma, t.tags = "prpers", ["prn", "obj", "p3", "nt", "sg"]   # as het -> to
+
+
+PREP_PARTICLES = {"door", "op", "aan", "in", "uit", "over", "om", "voor", "bij", "na", "tegen",
+                  "achter", "onder", "langs"}
+
+
+def split_particle_prep(toks):
+    """"De weg gaat door het bos": the analyser reads gaat door as the separable verb doorgaan
+    ("continue"). When the particle is also a preposition and a noun phrase follows, it is the
+    preposition: split into the base verb (gaan) + door<pr>, if the base verb is in the bidix."""
+    if LANG != "nld":
+        return toks
+    out = []
+    for k, t in enumerate(toks):
+        nxt = toks[k + 1] if k + 1 < len(toks) else None
+        part = next((p for p in PREP_PARTICLES if t.low().startswith(p)), None)
+        if (part and is_verb(t) and "sep" in t.tags and nxt is not None
+                and (nxt.cat in ("det", "n", "np") or "pos" in nxt.tags)
+                and analysable_verb(t.low()[len(part):])):
+            t.lemma = t.lemma[len(part):]
+            t.tags = [x for x in t.tags if x not in ("sep", "fm")]
+            out += [t, Tok("^" + part + "<pr>$")]
+            continue
+        out.append(t)
+    return out
+
+
+def presentative_er(toks):
+    """[ANS 8.6.3] presentative er ('plaatsonderwerp') only fills a slot before a new,
+    indefinite subject; Globasa has no counterpart, so it is dropped (er zijn is hay, see
+    existential). Dropped when it opens the clause before the finite verb, or follows the
+    finite verb before an indefinite subject or a participle (Wat is er gebeurd?).
+    Other er (locative, prepositional, quantitative) is left alone. It is only marked here:
+    a clause-initial er still holds the first position while the reorder finds the subject
+    (Er staat een man -> een man staat), and remove_presentative drops it afterwards."""
+    if LANG != "nld":
+        return toks
+    for k, t in enumerate(toks):
+        if t.low() == "er" and t.cat == "adv":
+            prev = toks[k - 1] if k > 0 else None
+            nxt = toks[k + 1] if k + 1 < len(toks) else None
+            opens = (prev is None or is_boundary(prev) or prev.low() in L["coord"])
+            if ((nxt is not None and opens and is_finite(nxt))
+                    or (prev is not None and is_finite(prev) and nxt is not None
+                        and (nxt.low() in INDEF or nxt.cat == "num"
+                             or (is_verb(nxt) and "pp" in nxt.tags)))):
+                t.presentative = True
+    return toks
+
+
+def remove_presentative(toks):
+    out = []
+    for t in toks:
+        if getattr(t, "presentative", False):
+            drop(t, toks)
+        else:
+            out.append(t)
+    return out
+
+
 def reorder_sentence(toks):
     """toks: one sentence, boundary tokens included. Returns the reordered token list."""
     toks = existential(toks)
+    toks = split_particle_prep(toks)
+    dat_pronoun(toks)
+    toks = presentative_er(toks)
+    toks = dutch_aspect(toks)
     segs, start = [], 0
     for k, t in enumerate(toks):
         if is_boundary(t) and not (t.cat == "guio" and is_compound_hyphen(toks, k)):
@@ -683,7 +908,8 @@ def reorder_sentence(toks):
             if first_kind is None:
                 first_kind = kind
             if kind == "main":
-                after_sub = first_kind == "sub" and not seen_main
+                # after a fronted subordinate or om/um-clause the main clause is verb-first
+                after_sub = first_kind in ("sub", "inf") and not seen_main
                 result[(a, z)] = main_clause(toks, a, z, after_sub, question)
                 seen_main = True
             elif kind == "sub":
@@ -702,7 +928,7 @@ def reorder_sentence(toks):
             out.append(toks[k])
             k += 1
     fix_case(toks, out)
-    return drop_articles(out)
+    return drop_articles(remove_presentative(out))
 
 
 def drop_articles(toks):

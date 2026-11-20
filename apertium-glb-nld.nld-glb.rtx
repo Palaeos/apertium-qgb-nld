@@ -111,7 +111,10 @@ AVP -> 0.1: adv AVP { 1 _ 2 } |
        adv { 1 } |
        preadv { 1 } ;
 
-AJ -> AVP adj.$degree { 1 _ 2 } |
+! te + adjective = too (te moe om te werken) -> godomo
+AJ -> te@preadv adj.$degree { godomo@adv _ 2 } |
+      te@pr adj.$degree { godomo@adv _ 2 } |
+      AVP adj.$degree { 1 _ 2 } |
       adj.$degree { 1 } ;
 
 ! Comparative and superlative become maxmo / maxim (eng-glb).
@@ -201,9 +204,16 @@ DVP ->
     20: vbmod.[finite] VP.inf (if (1.tense = past) { u@vbpr.nar _ 1 _ u@vbpr.inf _ %2[tense=""] } else { 1 _ u@vbpr.inf _ %2[tense=""] }) |
     20: vbmod.[finite] niet@adv VP.inf (if (1.tense = past) { u@vbpr.nar.neg _ 1 _ u@vbpr.inf _ %3[tense=""] } else { no@adv _ 1 _ u@vbpr.inf _ %3[tense=""] }) |
     20: willen@vaux.[finite] VP.inf (if (1.tense = past) { u@vbpr.nar _ vole@vblex _ u@vbpr.inf _ %2[tense=""] } else { vole@vblex _ u@vbpr.inf _ %2[tense=""] }) |
+    ! progressive (the reorder's PROG, matched lowercased as prog: zijn aan het / zitten, liggen, staan, lopen, hangen te
+    ! + infinitive; ANS 18.5.4.2, 18.5.4.15) -> present/past active nun nun, le nun (xwexi 07)
+    22: prog@vaux.[finite] VP.inf (if (1.tense = past) { u@vbpr.past.impf _ %2[tense=""] } else { u@vbpr.pres.impf _ %2[tense=""] }) |
+    22: prog@vaux.[finite] niet@adv VP.inf (if (1.tense = past) { u@vbpr.past.impf.neg _ %3[tense=""] } else { u@vbpr.pres.impf.neg _ %3[tense=""] }) |
     ! te + infinitive -> na V
     20: te@preadv VP.inf { u@vbpr.inf _ %2[tense=""] } |
     20: te@pr VP.inf { u@vbpr.inf _ %2[tense=""] } |
+    ! te + modal + infinitive (om een huis te kunnen kopen) -> na abil na kari
+    22: te@pr vbmod.inf VP.inf { u@vbpr.inf _ 2 _ u@vbpr.inf _ %3[tense=""] } |
+    22: te@preadv vbmod.inf VP.inf { u@vbpr.inf _ 2 _ u@vbpr.inf _ %3[tense=""] } |
     ! imperative: am V
     12: VP.imp niet@adv { u@vbpr.imp _ no@adv _ %1[tense=""] } |
     ! a finite verb on its own (with niet)
