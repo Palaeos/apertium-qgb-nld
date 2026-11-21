@@ -19,6 +19,8 @@ gender_NLD = m f mf nt mfn GD;
 gender_GLB = m f ut nt GD;
 person = p1 p2 p3;
 prntype = ref;
+! referent class from the coreference step (glb-neural.py nld coref): crfnt -> to, crfut -> te
+crf = crfnt crfut;
 degree = comp sup;
 ! sentence-initial Der/Ein: rtx matches lemmas case-sensitively
 articles = de het een De Het Een;
@@ -47,7 +49,11 @@ det_pos_ut: _.<pos>.person.<ut>.number;
 det_pos_nt: _.<pos>.person.<nt>.number;
 det_bare: _;
 ! a possessive is the determiner with a person tag (prpers; "Prpers" when sentence-initial)
-det: (if (1.person in person) 1(det_pos_ut) else 1(det_bare));
+! A coreference chain (crf tag from glb-neural.py) decides tesu/tosu: Dutch zijn/haar also
+! refer to things (het huis en zijn dak -> tosu); sesu (zijn<det><pos><ref>) comes from the bidix.
+det: (if (1.person in person and 1.crf/sl = crfnt) 1(det_pos_nt)
+      elif (1.person in person) 1(det_pos_ut)
+      else 1(det_bare));
 adj: _;
 num: _;
 pr: _;
@@ -143,7 +149,11 @@ DP -> [articles]@det NNP { 2[lemcase=1.lemcase] } |
 ! Genitive attribute: das Haus des Mannes -> baytu de ixu.
 NOM -> DP { 1 } |
        2: DP DP.*.*.*.gen { 1 _ de@pr _ 2 } |
-       prn { 1[gender_GLB = 1.gender_NLD>gender_GLB] } |
+       ! Dutch hij/zij/hem/haar also refer to de-word things (Ik heb een tafel gekocht. Hij is
+       ! mooi -> To ...): a coreference chain (crf tag) decides first, else the Dutch gender
+       prn (if (1.crf/sl = crfnt) { 1[gender_GLB = nt] }
+            elif (1.crf/sl = crfut) { 1[gender_GLB = ut] }
+            else { 1[gender_GLB = 1.gender_NLD>gender_GLB] }) |
        np { 1 } ;
 
 ! Two-word Globasa conjunctions (a <j/> bidix target would generate only its first word):

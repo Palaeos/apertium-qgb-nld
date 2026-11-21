@@ -61,6 +61,18 @@
       <program name="cg-proc -w">
         <file name="nld-glb.rlx.bin"/>
       </program>
+      <!-- parse-based annotation (glb-neural.py + glb-neural-nld.py: questions, separable verbs, relatives); pass-through without the service -->
+      <program name="python3 -I" debug-suff="neuralparse">
+        <file name="glb-neural.py"/>
+        <arg name="nld"/>
+        <arg name="parse"/>
+      </program>
+      <!-- coreference (glb-neural.py + glb-neural-nld.py): pronoun/possessive referent te/to/sesu -->
+      <program name="python3 -I" debug-suff="neuralcoref">
+        <file name="glb-neural.py"/>
+        <arg name="nld"/>
+        <arg name="coref"/>
+      </program>
       <program name="apertium-tagger -g $2">
         <file name="nld-glb.prob"/>
       </program>
@@ -99,6 +111,10 @@
       </program>
       <program name="lt-proc -p">
         <file name="nld-glb.autopgen.bin"/>
+      </program>
+      <!-- [KAM] marker -> kam (yes/no questions) -->
+      <program name="python3 -I" debug-suff="kam">
+        <file name="glb-kam.py"/>
       </program>
       <program name="python3 -I" debug-suff="postformat">
         <file name="germanic-glb-postformat.py"/>

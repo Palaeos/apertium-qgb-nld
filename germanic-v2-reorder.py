@@ -404,7 +404,7 @@ def main_clause(toks, s, e, after_sub, question):
     if vfin.lemma == "HAY":
         # existential: no subject; hay goes after the first constituent
         out = list(prefix)
-        if question and not vorfeld:
+        if question and not vorfeld and not PARSED[0]:
             out.append(Tok(L["question_tok"]))
         return out + vorfeld + [vfin] + ([neg] if neg else []) + toks[f + 1:mid_end] + bracket
     if "imp" in vfin.tags and vorfeld:
@@ -459,7 +459,7 @@ def main_clause(toks, s, e, after_sub, question):
             elif vf_case is None or vf_case not in ("acc", "dat"):
                 log("no subject found after the finite verb", toks[s:e])
     out = list(prefix)
-    if question and not toks[i:f]:
+    if question and not toks[i:f] and not PARSED[0]:
         out.append(Tok(L["question_tok"]))
     out += vorfeld + (subj or []) + [vfin] + ([neg] if neg else []) + order_cluster(None, bracket)
     out += (topic or []) + mittel + ([particle] if particle else [])
@@ -872,13 +872,54 @@ def remove_presentative(toks):
     return out
 
 
+PARSED = [False]
+SENT_MARKED = [False]      # process(): the sentence had a [KAM]/[NOKAM] past its first unit
+
+
+def extract_relatives(toks):
+    """Relative clauses found by the parse (glb-neural.py nld parse: [RELB] in the blank before
+    the pronoun, [RELE] in the blank after the clause; Dutch writes no comma before a relative,
+    so the segmenter cannot see where one ends: De man die daar staat is mijn vader). Each
+    marked clause right after a noun is cut out; returns (rest, [(noun, clause)])."""
+    out, rels, k = [], [], 0
+    while k < len(toks):
+        t = toks[k]
+        if getattr(t, "relb", False) and is_rel(t) and out and out[-1].cat in NP_HEAD:
+            e = next((j for j in range(k + 1, len(toks)) if getattr(toks[j], "rele", False)), None)
+            if e is not None and not any(is_boundary(x) for x in toks[k:e]):
+                rels.append((out[-1], toks[k:e]))
+                k = e
+                continue
+        out.append(t)
+        k += 1
+    return out, rels
+
+
+def insert_relatives(out, rels):
+    """Each cut-out clause, reordered as a relative (hu ... da), goes back after its noun."""
+    for noun, clause in rels:
+        sub = drop_articles(remove_presentative(sub_clause(clause, 0, len(clause))))
+        k = next((i for i, x in enumerate(out) if x is noun), None)
+        if k is None:
+            log("(fallback: relative clause's noun lost in the reorder) clause appended", clause)
+            k = len(out) - 1 if out and out[-1].cat == "sent" else len(out)
+            out[k:k] = sub
+        else:
+            out[k + 1:k + 1] = sub
+    return out
+
+
 def reorder_sentence(toks):
     """toks: one sentence, boundary tokens included. Returns the reordered token list."""
+    # glb-neural.py (parse) already decided this sentence: [KAM] (glb-kam.py adds kam) or
+    # [NOKAM] (wh-question, fragment, tag question). The verb-first rule would add a second kam.
+    PARSED[0] = SENT_MARKED[0] or any("[KAM]" in t.blank or "[NOKAM]" in t.blank for t in toks if hasattr(t, "blank"))
     toks = existential(toks)
     toks = split_particle_prep(toks)
     dat_pronoun(toks)
     toks = presentative_er(toks)
     toks = dutch_aspect(toks)
+    toks, rels = extract_relatives(toks)
     segs, start = [], 0
     for k, t in enumerate(toks):
         if is_boundary(t) and not (t.cat == "guio" and is_compound_hyphen(toks, k)):
@@ -928,7 +969,7 @@ def reorder_sentence(toks):
             out.append(toks[k])
             k += 1
     fix_case(toks, out)
-    return drop_articles(remove_presentative(out))
+    return insert_relatives(drop_articles(remove_presentative(out)), rels)
 
 
 def drop_articles(toks):
@@ -998,6 +1039,10 @@ def fix_case(before, after):
         old.lemma = old.lemma[:1].lower() + old.lemma[1:]
 
 
+def strip_marks(blank):
+    return blank.replace("[RELB]", "").replace("[RELE]", "")
+
+
 def process(data):
     """Reorder each sentence; the blanks between units stay where they were."""
     parts = LU.split(data)
@@ -1007,14 +1052,28 @@ def process(data):
     # each unit carries the blank before it (punctuation keeps its glued ""); the first
     # position of a sentence keeps the sentence's own leading blank
     for k, t in enumerate(toks):
-        t.blank = blanks[k]
+        t.relb, t.rele = "[RELB]" in blanks[k], "[RELE]" in blanks[k]
+        t.blank = strip_marks(blanks[k])
     res = []
     start = 0
     for k, t in enumerate(toks):
         if t.cat == "sent" or k == len(toks) - 1:
             sent = toks[start:k + 1]
             lead = sent[0].blank
+            # [KAM]/[NOKAM] (glb-neural.py) mark the start of the question clause, not a word:
+            # after the reorder they go to the first unit that was not before them
+            # (Meneer, kunt u ...? -> Meneer, [KAM] u kunt ...)
+            marks = []
+            for n, u in enumerate(sent[1:], 1):
+                for m in ("[KAM]", "[NOKAM]"):
+                    if m in u.blank:
+                        u.blank = u.blank.replace(m, "", 1)
+                        marks.append((m, {id(x) for x in sent[:n]}, u))
+            SENT_MARKED[0] = bool(marks)
             out = reorder_sentence(sent)
+            for m, before, u in marks:
+                target = next((x for x in out if id(x) not in before and not is_boundary(x)), u)
+                target.mark = getattr(target, "mark", "") + m
             for n, u in enumerate(out):
                 if n == 0:
                     blank = lead
@@ -1022,9 +1081,9 @@ def process(data):
                     blank = getattr(u, "blank", " ")
                     if u is sent[0] or (not blank and not is_boundary(u) and u.cat != "sent"):
                         blank = " "
-                res += [blank, u.render()]
+                res += [blank + getattr(u, "mark", ""), u.render()]
             start = k + 1
-    res.append(blanks[-1])
+    res.append(strip_marks(blanks[-1]))
     return "".join(res)
 
 
@@ -1036,7 +1095,7 @@ def main():
         if DEBUG == "raise":
             raise
         sys.stderr.write(f"(fallback: reorder failed: {exc!r})\n")
-        sys.stdout.write(data)
+        sys.stdout.write(strip_marks(data))
     sys.stdout.flush()
 
 
