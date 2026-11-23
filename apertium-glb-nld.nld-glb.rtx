@@ -21,6 +21,8 @@ person = p1 p2 p3;
 prntype = ref;
 ! referent class from the coreference step (glb-neural.py nld coref): crfnt -> to, crfut -> te
 crf = crfnt crfut;
+! focus tracking (glb-neural.py focus): den -> dente/densu, hin -> hinte
+focus = den hin;
 degree = comp sup;
 ! sentence-initial Der/Ein: rtx matches lemmas case-sensitively
 articles = de het een De Het Een;
@@ -43,10 +45,10 @@ preflist = aw ex per;
 n: _.gender_GLB;
 np: _;
 pfx: _;
-prn: _.prntype.person.gender_GLB.number;
+prn: _.prntype.person.gender_GLB.number.focus;
 ! possessives: Globasa tesu (p3, unmarked) / tosu (it); German m/f/mf -> ut
-det_pos_ut: _.<pos>.person.<ut>.number;
-det_pos_nt: _.<pos>.person.<nt>.number;
+det_pos_ut: _.<pos>.person.<ut>.number.focus;
+det_pos_nt: _.<pos>.person.<nt>.number.focus;
 det_bare: _;
 ! a possessive is the determiner with a person tag (prpers; "Prpers" when sentence-initial)
 ! A coreference chain (crf tag from glb-neural.py) decides tesu/tosu: Dutch zijn/haar also
