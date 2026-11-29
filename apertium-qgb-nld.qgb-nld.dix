@@ -597,8 +597,8 @@
 <e><p><l>buton<s n = "vblex"/></l>   <r>dichtknopen<s n = "vblex"/></r></p></e>
 <e><p><l>buzaku<s n = "vblex"/></l>   <r>kwijlen<s n = "vblex"/></r></p></e>
 <e><p><l>Cadili<s n = "adj"/></l>   <r>Tsjadisch<s n = "adj"/></r></p></e>
-<e><p><l>care<s n = "num"/></l>   <r>vier<s n = "num"/></r></p></e>
-<e><p><l>caredes<s n = "num"/></l>   <r>veertig<s n = "num"/></r></p></e>
+<e><p><l>care<s n = "num"/></l>   <r>vier<s n = "num"/><s n="sp"/></r></p></e>
+<e><p><l>caredes<s n = "num"/></l>   <r>veertig<s n = "num"/><s n="sp"/></r></p></e>
 <e><p><l>caredesyum<s n = "adj"/></l>   <r>veertigste<s n = "adj"/></r></p></e>
 <e><p><l>careple<s n = "adj"/></l>   <r>viervoud<s n = "adj"/></r></p></e>
 <e><p><l>careyum<s n = "adj"/></l>   <r>vierde<s n = "adj"/></r></p></e>
@@ -700,15 +700,15 @@
 <e><p><l>dayvi<s n = "vblex"/></l>   <r>duiken<s n = "vblex"/></r></p></e>
 <e><p><l>Dekartli<s n = "adj"/></l>   <r>cartesisch<s n = "adj"/></r></p></e>
 <e><p><l>denwatu<s n = "adv"/></l>   <r>toen<s n = "adv"/></r></p></e>
-<e><p><l>des<s n = "num"/></l>   <r>tien<s n = "num"/></r></p></e>
-<e><p><l>des care<s n = "num"/></l>   <r>veertien<s n = "num"/></r></p></e>
-<e><p><l>des dua<s n = "num"/></l>   <r>twaalf<s n = "num"/></r></p></e>
-<e><p><l>des lima<s n = "num"/></l>   <r>vijftien<s n = "num"/></r></p></e>
-<e><p><l>des nue<s n = "num"/></l>   <r>negentien<s n = "num"/></r></p></e>
-<e><p><l>des oco<s n = "num"/></l>   <r>achttien<s n = "num"/></r></p></e>
-<e><p><l>des sabe<s n = "num"/></l>   <r>zeventien<s n = "num"/></r></p></e>
-<e><p><l>des tiga<s n = "num"/></l>   <r>dertien<s n = "num"/></r></p></e>
-<e><p><l>des un<s n = "num"/></l>   <r>elf<s n = "num"/></r></p></e>
+<e><p><l>des<s n = "num"/></l>   <r>tien<s n = "num"/><s n="sp"/></r></p></e>
+<e><p><l>des care<s n = "num"/></l>   <r>veertien<s n = "num"/><s n="sp"/></r></p></e>
+<e><p><l>des dua<s n = "num"/></l>   <r>twaalf<s n = "num"/><s n="sp"/></r></p></e>
+<e><p><l>des lima<s n = "num"/></l>   <r>vijftien<s n = "num"/><s n="sp"/></r></p></e>
+<e><p><l>des nue<s n = "num"/></l>   <r>negentien<s n = "num"/><s n="sp"/></r></p></e>
+<e><p><l>des oco<s n = "num"/></l>   <r>achttien<s n = "num"/><s n="sp"/></r></p></e>
+<e><p><l>des sabe<s n = "num"/></l>   <r>zeventien<s n = "num"/><s n="sp"/></r></p></e>
+<e><p><l>des tiga<s n = "num"/></l>   <r>dertien<s n = "num"/><s n="sp"/></r></p></e>
+<e><p><l>des un<s n = "num"/></l>   <r>elf<s n = "num"/><s n="sp"/></r></p></e>
 <e><p><l>desocoyum<s n = "adj"/></l>   <r>achttiende<s n = "adj"/></r></p></e>
 <e><p><l>dessabeyum<s n = "adj"/></l>   <r>zeventiende<s n = "adj"/></r></p></e>
 <e><p><l>dessisayum<s n = "adj"/></l>   <r>zestiende<s n = "adj"/></r></p></e>
@@ -751,11 +751,11 @@
 <e><p><l>Doycili<s n = "adj"/></l>   <r>Duitse<s n = "adj"/></r></p></e>
 <e><p><l>drilu<s n = "vblex"/></l>   <r>boren<s n = "vblex"/></r></p></e>
 <e><p><l>Drukili<s n = "adj"/></l>   <r>Bhutanees<s n = "adj"/></r></p></e>
-<e><p><l>dua<s n = "num"/></l>   <r>twee<s n = "num"/></r></p></e>
-<e><p><l>dua kilo<s n = "num"/></l>   <r>tweeduizend<s n = "num"/></r></p></e>
+<e><p><l>dua<s n = "num"/></l>   <r>twee<s n = "num"/><s n="sp"/></r></p></e>
+<e><p><l>dua kilo<s n = "num"/></l>   <r>tweeduizend<s n = "num"/><s n="sp"/></r></p></e>
 <e><p><l>duabasali<s n = "adj"/></l>   <r>tweetalig<s n = "adj"/></r></p></e>
-<e><p><l>duacen<s n = "num"/></l>   <r>tweehonderd<s n = "num"/></r></p></e>
-<e><p><l>duades<s n = "num"/></l>   <r>twintig<s n = "num"/></r></p></e>
+<e><p><l>duacen<s n = "num"/></l>   <r>tweehonderd<s n = "num"/><s n="sp"/></r></p></e>
+<e><p><l>duades<s n = "num"/></l>   <r>twintig<s n = "num"/><s n="sp"/></r></p></e>
 <e><p><l>duadesyum<s n = "adj"/></l>   <r>twintigste<s n = "adj"/></r></p></e>
 <e><p><l>duaple<s n = "adj"/></l>   <r>tweeledig<s n = "adj"/></r></p></e>
 <e><p><l>duaple<s n = "adj"/></l>   <r>tweevoudig<s n = "adj"/></r></p></e>
@@ -905,7 +905,7 @@
 <e><p><l>Germani<s n = "adj"/></l>   <r>Germaans<s n = "adj"/></r></p></e>
 <e><p><l>gibe<s n = "vblex"/></l>   <r>geven<s n = "vblex"/></r></p></e>
 <e><p><l>gibe<s n = "vblex"/></l>   <r>overhandigen<s n = "vblex"/></r></p></e>
-<e><p><l>giga<s n = "num"/></l>   <r>miljard<s n = "num"/></r></p></e>
+<e><p><l>giga<s n = "num"/></l>   <r>miljard<s n = "num"/><s n="sp"/></r></p></e>
 <e><p><l>globatotal<s n = "adj"/></l>   <r>wereldwijde<s n = "adj"/></r></p></e>
 <e><p><l>globatotal<s n = "adj"/></l>   <r>wereldwijd<s n = "adj"/></r></p></e>
 <e><p><l>glu<s n = "vblex"/></l>   <r>drinken<s n = "vblex"/></r></p></e>
@@ -1097,8 +1097,8 @@
 <e><p><l>keseba<s n = "adv"/></l>   <r>waarom<s n = "adv"/></r></p></e>
 <e><p><l>keseba<s n = "adv"/></l>   <r>waarom<s n = "adv"/></r></p></e>
 <e><p><l>kewatu<s n = "adv"/></l>   <r>wanneer<s n = "adv"/></r></p></e>
-<e><p><l>kilo<s n = "num"/></l>   <r>eenduizend<s n = "num"/></r></p></e>
-<e><p><l>kilo<s n = "num"/></l>   <r>duizend<s n = "num"/></r></p></e>
+<e><p><l>kilo<s n = "num"/></l>   <r>eenduizend<s n = "num"/><s n="sp"/></r></p></e>
+<e><p><l>kilo<s n = "num"/></l>   <r>duizend<s n = "num"/><s n="sp"/></r></p></e>
 <e><p><l>kiloyum<s n = "adj"/></l>   <r>duizendste<s n = "adj"/></r></p></e>
 <e><p><l>kima<s n = "vblex"/></l>   <r>kosten<s n = "vblex"/></r></p></e>
 <e><p><l>kimakal<s n = "adj"/></l>   <r>verniet<s n = "adj"/></r></p></e>
@@ -1230,8 +1230,8 @@
 <e><p><l>lilpala<s n = "vblex"/></l>   <r>ruinen<s n = "vblex"/></r></p></e>
 <e><p><l>lilsomno<s n = "vblex"/></l>   <r>dommelen<s n = "vblex"/></r></p></e>
 <e><p><l>liltermopul<s n = "adj"/></l>   <r>lauw<s n = "adj"/></r></p></e>
-<e><p><l>lima<s n = "num"/></l>   <r>vijf<s n = "num"/></r></p></e>
-<e><p><l>limades<s n = "num"/></l>   <r>vijftig<s n = "num"/></r></p></e>
+<e><p><l>lima<s n = "num"/></l>   <r>vijf<s n = "num"/><s n="sp"/></r></p></e>
+<e><p><l>limades<s n = "num"/></l>   <r>vijftig<s n = "num"/><s n="sp"/></r></p></e>
 <e><p><l>limadesyum<s n = "adj"/></l>   <r>vijftigste<s n = "adj"/></r></p></e>
 <e><p><l>limayum<s n = "adj"/></l>   <r>vijfde<s n = "adj"/></r></p></e>
 <e><p><l>limitedo<s n = "adj"/></l>   <r>begrensd<s n = "adj"/></r></p></e>
@@ -1336,7 +1336,7 @@
 <e><p><l>medisente<s n = "vblex"/></l>   <r>medicineren<s n = "vblex"/></r></p></e>
 <e><p><l>medisli<s n = "adj"/></l>   <r>medisch<s n = "adj"/></r></p></e>
 <e><p><l>medita<s n = "vblex"/></l>   <r>mediteren<s n = "vblex"/></r></p></e>
-<e><p><l>mega<s n = "num"/></l>   <r>miljoen<s n = "num"/></r></p></e>
+<e><p><l>mega<s n = "num"/></l>   <r>miljoen<s n = "num"/><s n="sp"/></r></p></e>
 <e><p><l>megupul<s n = "adj"/></l>   <r>bewolkt<s n = "adj"/></r></p></e>
 <e><p><l>megupul<s n = "adj"/></l>   <r>bewolkt<s n = "adj"/></r></p></e>
 <e><p><l>megupul<s n = "adj"/></l>   <r>betrokken<s n = "adj"/></r></p></e>
@@ -1430,12 +1430,12 @@
 <e><p><l>nudi<s n = "adj"/></l>   <r>bloot<s n = "adj"/></r></p></e>
 <e><p><l>nudi<s n = "adj"/></l>   <r>ongekleed<s n = "adj"/></r></p></e>
 <e><p><l>nudi<s n = "adj"/></l>   <r>naakt<s n = "adj"/></r></p></e>
-<e><p><l>nue<s n = "num"/></l>   <r>negen<s n = "num"/></r></p></e>
+<e><p><l>nue<s n = "num"/></l>   <r>negen<s n = "num"/><s n="sp"/></r></p></e>
 <e><p><l>nyanli<s n = "adj"/></l>   <r>jaarlijks<s n = "adj"/></r></p></e>
 <e><p><l>o<s n = "ij"/></l>   <r>o<s n = "ij"/></r></p></e>
 <e><p><l>obsesi<s n = "vblex"/></l>   <r>obsederen<s n = "vblex"/></r></p></e>
-<e><p><l>oco<s n = "num"/></l>   <r>acht<s n = "num"/></r></p></e>
-<e><p><l>ocodes<s n = "num"/></l>   <r>tachtig<s n = "num"/></r></p></e>
+<e><p><l>oco<s n = "num"/></l>   <r>acht<s n = "num"/><s n="sp"/></r></p></e>
+<e><p><l>ocodes<s n = "num"/></l>   <r>tachtig<s n = "num"/><s n="sp"/></r></p></e>
 <e><p><l>ocodesyum<s n = "adj"/></l>   <r>tachtigst<s n = "adj"/></r></p></e>
 <e><p><l>ocodesyum<s n = "adj"/></l>   <r>tachtigste<s n = "adj"/></r></p></e>
 <e><p><l>ocoyum<s n = "adj"/></l>   <r>achtste<s n = "adj"/></r></p></e>
@@ -1595,7 +1595,7 @@
 <e><p><l>sim<s n = "adj"/></l>   <r>soortgelijk<s n = "adj"/></r></p></e>
 <e><p><l>sim<s n = "adj"/></l>   <r>vergelijkbaar<s n = "adj"/></r></p></e>
 <e><p><l>sirili<s n = "adj"/></l>   <r>geheim<s n = "adj"/></r></p></e>
-<e><p><l>sisa<s n = "num"/></l>   <r>zes<s n = "num"/></r></p></e>
+<e><p><l>sisa<s n = "num"/></l>   <r>zes<s n = "num"/><s n="sp"/></r></p></e>
 <e><p><l>sofipul<s n = "adj"/></l>   <r>wijs<s n = "adj"/></r></p></e>
 <e><p><l>sofipul<s n = "adv"/></l>   <r>wijselijk<s n = "adv"/></r></p></e>
 <e><p><l>sokutu<s n = "vblex"/></l>   <r>vallen<s n = "vblex"/></r></p></e>
@@ -1661,8 +1661,8 @@
 <e><p><l>telifon<s n = "vblex"/></l>   <r>opbellen<s n = "vblex"/></r></p></e>
 <e><p><l>telifon<s n = "vblex"/></l>   <r>telefoneren<s n = "vblex"/></r></p></e>
 <e><p><l>telifon<s n = "vblex"/></l>   <r>opbellen<s n = "vblex"/></r></p></e>
-<e><p><l>tera<s n = "num"/></l>   <r>biljoen<s n = "num"/></r></p></e>
-<e><p><l>tiga<s n = "num"/></l>   <r>drie<s n = "num"/></r></p></e>
+<e><p><l>tera<s n = "num"/></l>   <r>biljoen<s n = "num"/><s n="sp"/></r></p></e>
+<e><p><l>tiga<s n = "num"/></l>   <r>drie<s n = "num"/><s n="sp"/></r></p></e>
 <e><p><l>tigabasali<s n = "adj"/></l>   <r>drietalig<s n = "adj"/></r></p></e>
 <e><p><l>tofakal<s n = "adj"/></l>   <r>kaal<s n = "adj"/></r></p></e>
 <e><p><l>toka<s n = "vblex"/></l>   <r>aankloppen<s n = "vblex"/></r></p></e>
@@ -2063,6 +2063,12 @@
 <!-- vole -> willen: the Dutch dictionary has willen as <vaux> (wil, wilt, willen) -->
 <e r="LR"><p><l>vole<s n="vblex"/></l><r>willen<s n="vaux"/></r></p></e>
 <e r="LR"><p><l>vole<s n="vbmod"/></l><r>willen<s n="vaux"/></r></p></e>
+<!-- numbers written in digits (3, 2026, 3.5) pass through -->
+<e r="LR"><re>[0-9]+([.,][0-9]+)?</re><p><l><s n="num"/></l><r><s n="num"/></r></p></e>
+<!-- plural markers and demonstratives qgb->nld (the NP rules consume them; these are the
+     stand-alone translations) -->
+<e r="LR"><p><l>plu<s n="adj"/></l><r>meerdere<s n="det"/><s n="qnt"/><s n="sp"/></r></p></e>
+<e r="LR"><p><l>multi<s n="adj"/></l><r>veel<s n="adj"/><s n="sint"/><s n="attr"/></r></p></e>
 <!-- Autogenerated common words -->
 <e w="10" r="RL"><p><l>abakus<s n="n"/><s n="nt"/></l>   <r>abacus<s n="n"/><s n="m"/></r></p></e>
 <e w="10" r="RL"><p><l>abakus<s n="n"/><s n="nt"/></l>   <r>telraam<s n="n"/><s n="nt"/></r></p></e>

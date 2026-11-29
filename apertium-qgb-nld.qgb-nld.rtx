@@ -3,7 +3,7 @@
 !!!!!!!!!!!!!!!
 
 number = (ND sg) sg pl sp ND;
-gender = (GD m) m f mf GD;
+gender = (GD m) m f mf nt mfn GD;
 det_type = def ind dem itg;
 tense = pres past fut ifi pri fti inf imp;
 person = p1 p2 p3;
@@ -11,6 +11,10 @@ role = subj obj itg;
 witg = keloka kewatu keseba kemaner kepul;
 qgen = ut nt;
 atype = itg;
+numnum = sg pl sp;
+numgen = mf;
+dtype = pos dem ind qnt;
+decl = (DD st) st sw mix DD;
 polarity = neg;
 move = vmove;
 
@@ -19,7 +23,6 @@ move = vmove;
 !!!!!!!!!!!!!!!
 
 n: _.gender.number;
-adj: _.gender.number;
 det_default: _.det_type;
 det_def: _.det_type.number;
 
@@ -36,7 +39,11 @@ cnjsub: _;
 rel: _.<an>.<mf>.<sp>;
 KU: _;
 CL: _;
-NOUN: _;
+num: _.numnum;
+adj: _.<sint>.<attr>;
+det: _.dtype.gender.number;
+
+
 adv: _.atype.move;
 WADV: _;
 KI: _;
@@ -51,10 +58,6 @@ tense > tense : ifi past, pri pres, fti fut;
 !! MACROS
 !!!!!!!!!!!!!!!
 
-det: (if (1.det_type = def or 1.det_type = ind)
-         1(det_def)
-      else
-         1(det_default));
 
 !!!!!!!!!!!!!!!
 !! REDUCTION RULES
@@ -114,9 +117,22 @@ KU -> 10: ku@cnjsub ke@prn vblex { (if (2.qgen/sl = ut) [wie@rel.an.mf.sp] else 
     | 0.1: ku@cnjsub prpers@prn { 2 }
     ;
 
-! a noun on its own: the output pattern rebuilds its tags (the tagger may pick the analyser's
-! <compound-R> reading, which the generator does not know)
-NOUN -> n { 1 };
+! the output patterns rebuild the noun's tags (the tagger may pick the analyser's <compound-R>
+! reading, which the generator does not know)
+! Noun phrases: number from plu (plural marker), numerals and multi (many) [xw 05]; no articles
+! (definiteness is not marked in Globasa: choosing an article needs a model, not a rule).
+NP -> n [$number=sg] { 1[number=$number] }
+    | 12: plu@adj n [$number=pl] { 2[number=$number] }
+    | 13: plu@adj adj n [$number=pl] { 2 _ 3[number=$number] }
+    | 12: multi@adj n [$number=pl] { veel@adj _ 2[number=$number] }
+    | 12: num n [$number=pl] { 1 _ 2[number=$number] }
+    | 13: un@num n [$number=sg] { 2[number=$number] }
+    | 13: hin@det plu@adj n [$number=pl] { deze@det.dem.mfn.pl _ 3[number=$number] }
+    | 13: den@det plu@adj n [$number=pl] { die@det.dem.mfn.pl _ 3[number=$number] }
+    | 13: hin@det num n [$number=pl] { deze@det.dem.mfn.pl _ 2 _ 3[number=$number] }
+    | 12: hin@det n [$number=sg] { (if (2.gender = nt) [deze@det.dem.nt.sg] else [deze@det.dem.mf.sg]) _ 2[number=$number] }
+    | 12: den@det n [$number=sg] { (if (2.gender = nt) [die@det.dem.nt.sg] else [die@det.dem.mf.sg]) _ 2[number=$number] }
+    ;
 
 
 !---------------------------------------------------------------------------------------------
@@ -164,42 +180,42 @@ CL -> 4: prpers@prn vblex { 1 _ (if (1.number = pl) [2[tense=pres, person="", nu
     | 6: prpers@prn no@adv vbser { 1 _ (if (1.number = pl) [3[tense=pres, person="", number=pl]] else [3[tense=pres, person=1.person, number=sg]]) _ niet@adv }
     | 6: prpers@prn u@vbpr.past vbser { 1 _ (if (1.number = pl) [3[tense=past, person="", number=pl]] else [3[tense=past, person=1.person, number=sg]]) }
     | 8: prpers@prn no@adv u@vbpr.past vbser { 1 _ (if (1.number = pl) [4[tense=past, person="", number=pl]] else [4[tense=past, person=1.person, number=sg]]) _ niet@adv }
-    | 4: n vblex { 1 _ 2[tense=pres, person=p3, number=sg] }
-    | 6: n vblex prpers@prn { 1 _ 2[tense=pres, person=p3, number=sg] _ 3[role=obj] }
-    | 6: n no@adv vblex { 1 _ 3[tense=pres, person=p3, number=sg] _ niet@adv.vmove }
-    | 8: n no@adv vblex prpers@prn { 1 _ 3[tense=pres, person=p3, number=sg] _ 4[role=obj] _ niet@adv.vmove }
-    | 6: n u@vbpr.pres vblex { 1 _ 3[tense=pres, person=p3, number=sg] (if (2.polarity/sl = neg) [_ niet@adv.vmove]) }
-    | 8: n u@vbpr.pres vblex prpers@prn { 1 _ 3[tense=pres, person=p3, number=sg] _ 4[role=obj] (if (2.polarity/sl = neg) [_ niet@adv.vmove]) }
-    | 8: n u@vbpr.pres no@adv vblex { 1 _ 4[tense=pres, person=p3, number=sg] _ niet@adv.vmove }
-    | 10: n u@vbpr.pres no@adv vblex prpers@prn { 1 _ 4[tense=pres, person=p3, number=sg] _ 5[role=obj] _ niet@adv.vmove }
-    | 8: n no@adv u@vbpr.pres vblex { 1 _ 4[tense=pres, person=p3, number=sg] _ niet@adv.vmove }
-    | 10: n no@adv u@vbpr.pres vblex prpers@prn { 1 _ 4[tense=pres, person=p3, number=sg] _ 5[role=obj] _ niet@adv.vmove }
-    | 6: n u@vbpr.past vblex { 1 _ 3[tense=past, person=p3, number=sg] (if (2.polarity/sl = neg) [_ niet@adv.vmove]) }
-    | 8: n u@vbpr.past vblex prpers@prn { 1 _ 3[tense=past, person=p3, number=sg] _ 4[role=obj] (if (2.polarity/sl = neg) [_ niet@adv.vmove]) }
-    | 8: n u@vbpr.past no@adv vblex { 1 _ 4[tense=past, person=p3, number=sg] _ niet@adv.vmove }
-    | 10: n u@vbpr.past no@adv vblex prpers@prn { 1 _ 4[tense=past, person=p3, number=sg] _ 5[role=obj] _ niet@adv.vmove }
-    | 8: n no@adv u@vbpr.past vblex { 1 _ 4[tense=past, person=p3, number=sg] _ niet@adv.vmove }
-    | 10: n no@adv u@vbpr.past vblex prpers@prn { 1 _ 4[tense=past, person=p3, number=sg] _ 5[role=obj] _ niet@adv.vmove }
-    | 6: n u@vbpr.fut vblex { 1 _ zullen@vaux.pres.p3.sg (if (2.polarity/sl = neg) [_ niet@adv.vmove]) _ 3[tense=inf, person="", number="", move=vmove] }
-    | 8: n u@vbpr.fut vblex prpers@prn { 1 _ zullen@vaux.pres.p3.sg _ 4[role=obj] (if (2.polarity/sl = neg) [_ niet@adv.vmove]) _ 3[tense=inf, person="", number="", move=vmove] }
-    | 8: n u@vbpr.fut no@adv vblex { 1 _ zullen@vaux.pres.p3.sg _ niet@adv.vmove _ 4[tense=inf, person="", number="", move=vmove] }
-    | 10: n u@vbpr.fut no@adv vblex prpers@prn { 1 _ zullen@vaux.pres.p3.sg _ 5[role=obj] _ niet@adv.vmove _ 4[tense=inf, person="", number="", move=vmove] }
-    | 8: n no@adv u@vbpr.fut vblex { 1 _ zullen@vaux.pres.p3.sg _ niet@adv.vmove _ 4[tense=inf, person="", number="", move=vmove] }
-    | 10: n no@adv u@vbpr.fut vblex prpers@prn { 1 _ zullen@vaux.pres.p3.sg _ 5[role=obj] _ niet@adv.vmove _ 4[tense=inf, person="", number="", move=vmove] }
-    | 6: n u@vbpr.cni vblex { 1 _ zullen@vaux.past.p3.sg (if (2.polarity/sl = neg) [_ niet@adv.vmove]) _ 3[tense=inf, person="", number="", move=vmove] }
-    | 8: n u@vbpr.cni vblex prpers@prn { 1 _ zullen@vaux.past.p3.sg _ 4[role=obj] (if (2.polarity/sl = neg) [_ niet@adv.vmove]) _ 3[tense=inf, person="", number="", move=vmove] }
-    | 8: n u@vbpr.cni no@adv vblex { 1 _ zullen@vaux.past.p3.sg _ niet@adv.vmove _ 4[tense=inf, person="", number="", move=vmove] }
-    | 10: n u@vbpr.cni no@adv vblex prpers@prn { 1 _ zullen@vaux.past.p3.sg _ 5[role=obj] _ niet@adv.vmove _ 4[tense=inf, person="", number="", move=vmove] }
-    | 8: n no@adv u@vbpr.cni vblex { 1 _ zullen@vaux.past.p3.sg _ niet@adv.vmove _ 4[tense=inf, person="", number="", move=vmove] }
-    | 10: n no@adv u@vbpr.cni vblex prpers@prn { 1 _ zullen@vaux.past.p3.sg _ 5[role=obj] _ niet@adv.vmove _ 4[tense=inf, person="", number="", move=vmove] }
-    | 8: n vbmod u@vbpr.inf vblex { 1 _ 2[tense=pres, person=p3, number=sg] _ 4[tense=inf, person="", number="", move=vmove] }
-    | 10: n vbmod u@vbpr.inf vblex prpers@prn { 1 _ 2[tense=pres, person=p3, number=sg] _ 5[role=obj] _ 4[tense=inf, person="", number="", move=vmove] }
-    | 10: n no@adv vbmod u@vbpr.inf vblex { 1 _ 3[tense=pres, person=p3, number=sg] _ niet@adv.vmove _ 5[tense=inf, person="", number="", move=vmove] }
-    | 12: n no@adv vbmod u@vbpr.inf vblex prpers@prn { 1 _ 3[tense=pres, person=p3, number=sg] _ 6[role=obj] _ niet@adv.vmove _ 5[tense=inf, person="", number="", move=vmove] }
-    | 4: n vbser { 1 _ 2[tense=pres, person=p3, number=sg] }
-    | 6: n no@adv vbser { 1 _ 3[tense=pres, person=p3, number=sg] _ niet@adv }
-    | 6: n u@vbpr.past vbser { 1 _ 3[tense=past, person=p3, number=sg] }
-    | 8: n no@adv u@vbpr.past vbser { 1 _ 4[tense=past, person=p3, number=sg] _ niet@adv }
+    | 4: NP vblex { 1 _ (if (1.number = pl) [2[tense=pres, person="", number=pl]] else [2[tense=pres, person=p3, number=sg]]) }
+    | 6: NP vblex prpers@prn { 1 _ (if (1.number = pl) [2[tense=pres, person="", number=pl]] else [2[tense=pres, person=p3, number=sg]]) _ 3[role=obj] }
+    | 6: NP no@adv vblex { 1 _ (if (1.number = pl) [3[tense=pres, person="", number=pl]] else [3[tense=pres, person=p3, number=sg]]) _ niet@adv.vmove }
+    | 8: NP no@adv vblex prpers@prn { 1 _ (if (1.number = pl) [3[tense=pres, person="", number=pl]] else [3[tense=pres, person=p3, number=sg]]) _ 4[role=obj] _ niet@adv.vmove }
+    | 6: NP u@vbpr.pres vblex { 1 _ (if (1.number = pl) [3[tense=pres, person="", number=pl]] else [3[tense=pres, person=p3, number=sg]]) (if (2.polarity/sl = neg) [_ niet@adv.vmove]) }
+    | 8: NP u@vbpr.pres vblex prpers@prn { 1 _ (if (1.number = pl) [3[tense=pres, person="", number=pl]] else [3[tense=pres, person=p3, number=sg]]) _ 4[role=obj] (if (2.polarity/sl = neg) [_ niet@adv.vmove]) }
+    | 8: NP u@vbpr.pres no@adv vblex { 1 _ (if (1.number = pl) [4[tense=pres, person="", number=pl]] else [4[tense=pres, person=p3, number=sg]]) _ niet@adv.vmove }
+    | 10: NP u@vbpr.pres no@adv vblex prpers@prn { 1 _ (if (1.number = pl) [4[tense=pres, person="", number=pl]] else [4[tense=pres, person=p3, number=sg]]) _ 5[role=obj] _ niet@adv.vmove }
+    | 8: NP no@adv u@vbpr.pres vblex { 1 _ (if (1.number = pl) [4[tense=pres, person="", number=pl]] else [4[tense=pres, person=p3, number=sg]]) _ niet@adv.vmove }
+    | 10: NP no@adv u@vbpr.pres vblex prpers@prn { 1 _ (if (1.number = pl) [4[tense=pres, person="", number=pl]] else [4[tense=pres, person=p3, number=sg]]) _ 5[role=obj] _ niet@adv.vmove }
+    | 6: NP u@vbpr.past vblex { 1 _ (if (1.number = pl) [3[tense=past, person="", number=pl]] else [3[tense=past, person=p3, number=sg]]) (if (2.polarity/sl = neg) [_ niet@adv.vmove]) }
+    | 8: NP u@vbpr.past vblex prpers@prn { 1 _ (if (1.number = pl) [3[tense=past, person="", number=pl]] else [3[tense=past, person=p3, number=sg]]) _ 4[role=obj] (if (2.polarity/sl = neg) [_ niet@adv.vmove]) }
+    | 8: NP u@vbpr.past no@adv vblex { 1 _ (if (1.number = pl) [4[tense=past, person="", number=pl]] else [4[tense=past, person=p3, number=sg]]) _ niet@adv.vmove }
+    | 10: NP u@vbpr.past no@adv vblex prpers@prn { 1 _ (if (1.number = pl) [4[tense=past, person="", number=pl]] else [4[tense=past, person=p3, number=sg]]) _ 5[role=obj] _ niet@adv.vmove }
+    | 8: NP no@adv u@vbpr.past vblex { 1 _ (if (1.number = pl) [4[tense=past, person="", number=pl]] else [4[tense=past, person=p3, number=sg]]) _ niet@adv.vmove }
+    | 10: NP no@adv u@vbpr.past vblex prpers@prn { 1 _ (if (1.number = pl) [4[tense=past, person="", number=pl]] else [4[tense=past, person=p3, number=sg]]) _ 5[role=obj] _ niet@adv.vmove }
+    | 6: NP u@vbpr.fut vblex { 1 _ (if (1.number = pl) [zullen@vaux.pres.pl] else [zullen@vaux.pres.p3.sg]) (if (2.polarity/sl = neg) [_ niet@adv.vmove]) _ 3[tense=inf, person="", number="", move=vmove] }
+    | 8: NP u@vbpr.fut vblex prpers@prn { 1 _ (if (1.number = pl) [zullen@vaux.pres.pl] else [zullen@vaux.pres.p3.sg]) _ 4[role=obj] (if (2.polarity/sl = neg) [_ niet@adv.vmove]) _ 3[tense=inf, person="", number="", move=vmove] }
+    | 8: NP u@vbpr.fut no@adv vblex { 1 _ (if (1.number = pl) [zullen@vaux.pres.pl] else [zullen@vaux.pres.p3.sg]) _ niet@adv.vmove _ 4[tense=inf, person="", number="", move=vmove] }
+    | 10: NP u@vbpr.fut no@adv vblex prpers@prn { 1 _ (if (1.number = pl) [zullen@vaux.pres.pl] else [zullen@vaux.pres.p3.sg]) _ 5[role=obj] _ niet@adv.vmove _ 4[tense=inf, person="", number="", move=vmove] }
+    | 8: NP no@adv u@vbpr.fut vblex { 1 _ (if (1.number = pl) [zullen@vaux.pres.pl] else [zullen@vaux.pres.p3.sg]) _ niet@adv.vmove _ 4[tense=inf, person="", number="", move=vmove] }
+    | 10: NP no@adv u@vbpr.fut vblex prpers@prn { 1 _ (if (1.number = pl) [zullen@vaux.pres.pl] else [zullen@vaux.pres.p3.sg]) _ 5[role=obj] _ niet@adv.vmove _ 4[tense=inf, person="", number="", move=vmove] }
+    | 6: NP u@vbpr.cni vblex { 1 _ (if (1.number = pl) [zullen@vaux.past.pl] else [zullen@vaux.past.p3.sg]) (if (2.polarity/sl = neg) [_ niet@adv.vmove]) _ 3[tense=inf, person="", number="", move=vmove] }
+    | 8: NP u@vbpr.cni vblex prpers@prn { 1 _ (if (1.number = pl) [zullen@vaux.past.pl] else [zullen@vaux.past.p3.sg]) _ 4[role=obj] (if (2.polarity/sl = neg) [_ niet@adv.vmove]) _ 3[tense=inf, person="", number="", move=vmove] }
+    | 8: NP u@vbpr.cni no@adv vblex { 1 _ (if (1.number = pl) [zullen@vaux.past.pl] else [zullen@vaux.past.p3.sg]) _ niet@adv.vmove _ 4[tense=inf, person="", number="", move=vmove] }
+    | 10: NP u@vbpr.cni no@adv vblex prpers@prn { 1 _ (if (1.number = pl) [zullen@vaux.past.pl] else [zullen@vaux.past.p3.sg]) _ 5[role=obj] _ niet@adv.vmove _ 4[tense=inf, person="", number="", move=vmove] }
+    | 8: NP no@adv u@vbpr.cni vblex { 1 _ (if (1.number = pl) [zullen@vaux.past.pl] else [zullen@vaux.past.p3.sg]) _ niet@adv.vmove _ 4[tense=inf, person="", number="", move=vmove] }
+    | 10: NP no@adv u@vbpr.cni vblex prpers@prn { 1 _ (if (1.number = pl) [zullen@vaux.past.pl] else [zullen@vaux.past.p3.sg]) _ 5[role=obj] _ niet@adv.vmove _ 4[tense=inf, person="", number="", move=vmove] }
+    | 8: NP vbmod u@vbpr.inf vblex { 1 _ (if (1.number = pl) [2[tense=pres, person="", number=pl]] else [2[tense=pres, person=p3, number=sg]]) _ 4[tense=inf, person="", number="", move=vmove] }
+    | 10: NP vbmod u@vbpr.inf vblex prpers@prn { 1 _ (if (1.number = pl) [2[tense=pres, person="", number=pl]] else [2[tense=pres, person=p3, number=sg]]) _ 5[role=obj] _ 4[tense=inf, person="", number="", move=vmove] }
+    | 10: NP no@adv vbmod u@vbpr.inf vblex { 1 _ (if (1.number = pl) [3[tense=pres, person="", number=pl]] else [3[tense=pres, person=p3, number=sg]]) _ niet@adv.vmove _ 5[tense=inf, person="", number="", move=vmove] }
+    | 12: NP no@adv vbmod u@vbpr.inf vblex prpers@prn { 1 _ (if (1.number = pl) [3[tense=pres, person="", number=pl]] else [3[tense=pres, person=p3, number=sg]]) _ 6[role=obj] _ niet@adv.vmove _ 5[tense=inf, person="", number="", move=vmove] }
+    | 4: NP vbser { 1 _ (if (1.number = pl) [2[tense=pres, person="", number=pl]] else [2[tense=pres, person=p3, number=sg]]) }
+    | 6: NP no@adv vbser { 1 _ (if (1.number = pl) [3[tense=pres, person="", number=pl]] else [3[tense=pres, person=p3, number=sg]]) _ niet@adv }
+    | 6: NP u@vbpr.past vbser { 1 _ (if (1.number = pl) [3[tense=past, person="", number=pl]] else [3[tense=past, person=p3, number=sg]]) }
+    | 8: NP no@adv u@vbpr.past vbser { 1 _ (if (1.number = pl) [4[tense=past, person="", number=pl]] else [4[tense=past, person=p3, number=sg]]) _ niet@adv }
     | 4: u@vbpr.imp vblex { 2[tense=imp, person="", number=sg] }
     | 6: u@vbpr.imp vblex prpers@prn { 2[tense=imp, person="", number=sg] _ 3[role=obj] }
     | 4: prpers@prn vbmod { 1 _ (if (1.number = pl) [2[tense=pres, person="", number=pl]] else [2[tense=pres, person=1.person, number=sg]]) }
@@ -230,34 +246,34 @@ CL -> 4: prpers@prn vblex { 1 _ (if (1.number = pl) [2[tense=pres, person="", nu
     | 10: prpers@prn u@vbpr.cni no@adv vbmod prpers@prn { 1 _ (if (1.person = p1 and 1.number = sg) [zullen@vaux.past.p1.sg] elif (1.person = p2 and 1.number = sg) [zullen@vaux.past.p2.sg] elif (1.person = p3 and 1.number = sg) [zullen@vaux.past.p3.sg] elif (1.person = p1 and 1.number = pl) [zullen@vaux.past.pl] elif (1.person = p2 and 1.number = pl) [zullen@vaux.past.pl] else [zullen@vaux.past.pl]) _ 5[role=obj] _ niet@adv.vmove _ 4[tense=inf, person="", number="", move=vmove] }
     | 8: prpers@prn no@adv u@vbpr.cni vbmod { 1 _ (if (1.person = p1 and 1.number = sg) [zullen@vaux.past.p1.sg] elif (1.person = p2 and 1.number = sg) [zullen@vaux.past.p2.sg] elif (1.person = p3 and 1.number = sg) [zullen@vaux.past.p3.sg] elif (1.person = p1 and 1.number = pl) [zullen@vaux.past.pl] elif (1.person = p2 and 1.number = pl) [zullen@vaux.past.pl] else [zullen@vaux.past.pl]) _ niet@adv.vmove _ 4[tense=inf, person="", number="", move=vmove] }
     | 10: prpers@prn no@adv u@vbpr.cni vbmod prpers@prn { 1 _ (if (1.person = p1 and 1.number = sg) [zullen@vaux.past.p1.sg] elif (1.person = p2 and 1.number = sg) [zullen@vaux.past.p2.sg] elif (1.person = p3 and 1.number = sg) [zullen@vaux.past.p3.sg] elif (1.person = p1 and 1.number = pl) [zullen@vaux.past.pl] elif (1.person = p2 and 1.number = pl) [zullen@vaux.past.pl] else [zullen@vaux.past.pl]) _ 5[role=obj] _ niet@adv.vmove _ 4[tense=inf, person="", number="", move=vmove] }
-    | 4: n vbmod { 1 _ 2[tense=pres, person=p3, number=sg] }
-    | 6: n vbmod prpers@prn { 1 _ 2[tense=pres, person=p3, number=sg] _ 3[role=obj] }
-    | 6: n no@adv vbmod { 1 _ 3[tense=pres, person=p3, number=sg] _ niet@adv.vmove }
-    | 8: n no@adv vbmod prpers@prn { 1 _ 3[tense=pres, person=p3, number=sg] _ 4[role=obj] _ niet@adv.vmove }
-    | 6: n u@vbpr.pres vbmod { 1 _ 3[tense=pres, person=p3, number=sg] (if (2.polarity/sl = neg) [_ niet@adv.vmove]) }
-    | 8: n u@vbpr.pres vbmod prpers@prn { 1 _ 3[tense=pres, person=p3, number=sg] _ 4[role=obj] (if (2.polarity/sl = neg) [_ niet@adv.vmove]) }
-    | 8: n u@vbpr.pres no@adv vbmod { 1 _ 4[tense=pres, person=p3, number=sg] _ niet@adv.vmove }
-    | 10: n u@vbpr.pres no@adv vbmod prpers@prn { 1 _ 4[tense=pres, person=p3, number=sg] _ 5[role=obj] _ niet@adv.vmove }
-    | 8: n no@adv u@vbpr.pres vbmod { 1 _ 4[tense=pres, person=p3, number=sg] _ niet@adv.vmove }
-    | 10: n no@adv u@vbpr.pres vbmod prpers@prn { 1 _ 4[tense=pres, person=p3, number=sg] _ 5[role=obj] _ niet@adv.vmove }
-    | 6: n u@vbpr.past vbmod { 1 _ 3[tense=past, person=p3, number=sg] (if (2.polarity/sl = neg) [_ niet@adv.vmove]) }
-    | 8: n u@vbpr.past vbmod prpers@prn { 1 _ 3[tense=past, person=p3, number=sg] _ 4[role=obj] (if (2.polarity/sl = neg) [_ niet@adv.vmove]) }
-    | 8: n u@vbpr.past no@adv vbmod { 1 _ 4[tense=past, person=p3, number=sg] _ niet@adv.vmove }
-    | 10: n u@vbpr.past no@adv vbmod prpers@prn { 1 _ 4[tense=past, person=p3, number=sg] _ 5[role=obj] _ niet@adv.vmove }
-    | 8: n no@adv u@vbpr.past vbmod { 1 _ 4[tense=past, person=p3, number=sg] _ niet@adv.vmove }
-    | 10: n no@adv u@vbpr.past vbmod prpers@prn { 1 _ 4[tense=past, person=p3, number=sg] _ 5[role=obj] _ niet@adv.vmove }
-    | 6: n u@vbpr.fut vbmod { 1 _ zullen@vaux.pres.p3.sg (if (2.polarity/sl = neg) [_ niet@adv.vmove]) _ 3[tense=inf, person="", number="", move=vmove] }
-    | 8: n u@vbpr.fut vbmod prpers@prn { 1 _ zullen@vaux.pres.p3.sg _ 4[role=obj] (if (2.polarity/sl = neg) [_ niet@adv.vmove]) _ 3[tense=inf, person="", number="", move=vmove] }
-    | 8: n u@vbpr.fut no@adv vbmod { 1 _ zullen@vaux.pres.p3.sg _ niet@adv.vmove _ 4[tense=inf, person="", number="", move=vmove] }
-    | 10: n u@vbpr.fut no@adv vbmod prpers@prn { 1 _ zullen@vaux.pres.p3.sg _ 5[role=obj] _ niet@adv.vmove _ 4[tense=inf, person="", number="", move=vmove] }
-    | 8: n no@adv u@vbpr.fut vbmod { 1 _ zullen@vaux.pres.p3.sg _ niet@adv.vmove _ 4[tense=inf, person="", number="", move=vmove] }
-    | 10: n no@adv u@vbpr.fut vbmod prpers@prn { 1 _ zullen@vaux.pres.p3.sg _ 5[role=obj] _ niet@adv.vmove _ 4[tense=inf, person="", number="", move=vmove] }
-    | 6: n u@vbpr.cni vbmod { 1 _ zullen@vaux.past.p3.sg (if (2.polarity/sl = neg) [_ niet@adv.vmove]) _ 3[tense=inf, person="", number="", move=vmove] }
-    | 8: n u@vbpr.cni vbmod prpers@prn { 1 _ zullen@vaux.past.p3.sg _ 4[role=obj] (if (2.polarity/sl = neg) [_ niet@adv.vmove]) _ 3[tense=inf, person="", number="", move=vmove] }
-    | 8: n u@vbpr.cni no@adv vbmod { 1 _ zullen@vaux.past.p3.sg _ niet@adv.vmove _ 4[tense=inf, person="", number="", move=vmove] }
-    | 10: n u@vbpr.cni no@adv vbmod prpers@prn { 1 _ zullen@vaux.past.p3.sg _ 5[role=obj] _ niet@adv.vmove _ 4[tense=inf, person="", number="", move=vmove] }
-    | 8: n no@adv u@vbpr.cni vbmod { 1 _ zullen@vaux.past.p3.sg _ niet@adv.vmove _ 4[tense=inf, person="", number="", move=vmove] }
-    | 10: n no@adv u@vbpr.cni vbmod prpers@prn { 1 _ zullen@vaux.past.p3.sg _ 5[role=obj] _ niet@adv.vmove _ 4[tense=inf, person="", number="", move=vmove] }
+    | 4: NP vbmod { 1 _ (if (1.number = pl) [2[tense=pres, person="", number=pl]] else [2[tense=pres, person=p3, number=sg]]) }
+    | 6: NP vbmod prpers@prn { 1 _ (if (1.number = pl) [2[tense=pres, person="", number=pl]] else [2[tense=pres, person=p3, number=sg]]) _ 3[role=obj] }
+    | 6: NP no@adv vbmod { 1 _ (if (1.number = pl) [3[tense=pres, person="", number=pl]] else [3[tense=pres, person=p3, number=sg]]) _ niet@adv.vmove }
+    | 8: NP no@adv vbmod prpers@prn { 1 _ (if (1.number = pl) [3[tense=pres, person="", number=pl]] else [3[tense=pres, person=p3, number=sg]]) _ 4[role=obj] _ niet@adv.vmove }
+    | 6: NP u@vbpr.pres vbmod { 1 _ (if (1.number = pl) [3[tense=pres, person="", number=pl]] else [3[tense=pres, person=p3, number=sg]]) (if (2.polarity/sl = neg) [_ niet@adv.vmove]) }
+    | 8: NP u@vbpr.pres vbmod prpers@prn { 1 _ (if (1.number = pl) [3[tense=pres, person="", number=pl]] else [3[tense=pres, person=p3, number=sg]]) _ 4[role=obj] (if (2.polarity/sl = neg) [_ niet@adv.vmove]) }
+    | 8: NP u@vbpr.pres no@adv vbmod { 1 _ (if (1.number = pl) [4[tense=pres, person="", number=pl]] else [4[tense=pres, person=p3, number=sg]]) _ niet@adv.vmove }
+    | 10: NP u@vbpr.pres no@adv vbmod prpers@prn { 1 _ (if (1.number = pl) [4[tense=pres, person="", number=pl]] else [4[tense=pres, person=p3, number=sg]]) _ 5[role=obj] _ niet@adv.vmove }
+    | 8: NP no@adv u@vbpr.pres vbmod { 1 _ (if (1.number = pl) [4[tense=pres, person="", number=pl]] else [4[tense=pres, person=p3, number=sg]]) _ niet@adv.vmove }
+    | 10: NP no@adv u@vbpr.pres vbmod prpers@prn { 1 _ (if (1.number = pl) [4[tense=pres, person="", number=pl]] else [4[tense=pres, person=p3, number=sg]]) _ 5[role=obj] _ niet@adv.vmove }
+    | 6: NP u@vbpr.past vbmod { 1 _ (if (1.number = pl) [3[tense=past, person="", number=pl]] else [3[tense=past, person=p3, number=sg]]) (if (2.polarity/sl = neg) [_ niet@adv.vmove]) }
+    | 8: NP u@vbpr.past vbmod prpers@prn { 1 _ (if (1.number = pl) [3[tense=past, person="", number=pl]] else [3[tense=past, person=p3, number=sg]]) _ 4[role=obj] (if (2.polarity/sl = neg) [_ niet@adv.vmove]) }
+    | 8: NP u@vbpr.past no@adv vbmod { 1 _ (if (1.number = pl) [4[tense=past, person="", number=pl]] else [4[tense=past, person=p3, number=sg]]) _ niet@adv.vmove }
+    | 10: NP u@vbpr.past no@adv vbmod prpers@prn { 1 _ (if (1.number = pl) [4[tense=past, person="", number=pl]] else [4[tense=past, person=p3, number=sg]]) _ 5[role=obj] _ niet@adv.vmove }
+    | 8: NP no@adv u@vbpr.past vbmod { 1 _ (if (1.number = pl) [4[tense=past, person="", number=pl]] else [4[tense=past, person=p3, number=sg]]) _ niet@adv.vmove }
+    | 10: NP no@adv u@vbpr.past vbmod prpers@prn { 1 _ (if (1.number = pl) [4[tense=past, person="", number=pl]] else [4[tense=past, person=p3, number=sg]]) _ 5[role=obj] _ niet@adv.vmove }
+    | 6: NP u@vbpr.fut vbmod { 1 _ (if (1.number = pl) [zullen@vaux.pres.pl] else [zullen@vaux.pres.p3.sg]) (if (2.polarity/sl = neg) [_ niet@adv.vmove]) _ 3[tense=inf, person="", number="", move=vmove] }
+    | 8: NP u@vbpr.fut vbmod prpers@prn { 1 _ (if (1.number = pl) [zullen@vaux.pres.pl] else [zullen@vaux.pres.p3.sg]) _ 4[role=obj] (if (2.polarity/sl = neg) [_ niet@adv.vmove]) _ 3[tense=inf, person="", number="", move=vmove] }
+    | 8: NP u@vbpr.fut no@adv vbmod { 1 _ (if (1.number = pl) [zullen@vaux.pres.pl] else [zullen@vaux.pres.p3.sg]) _ niet@adv.vmove _ 4[tense=inf, person="", number="", move=vmove] }
+    | 10: NP u@vbpr.fut no@adv vbmod prpers@prn { 1 _ (if (1.number = pl) [zullen@vaux.pres.pl] else [zullen@vaux.pres.p3.sg]) _ 5[role=obj] _ niet@adv.vmove _ 4[tense=inf, person="", number="", move=vmove] }
+    | 8: NP no@adv u@vbpr.fut vbmod { 1 _ (if (1.number = pl) [zullen@vaux.pres.pl] else [zullen@vaux.pres.p3.sg]) _ niet@adv.vmove _ 4[tense=inf, person="", number="", move=vmove] }
+    | 10: NP no@adv u@vbpr.fut vbmod prpers@prn { 1 _ (if (1.number = pl) [zullen@vaux.pres.pl] else [zullen@vaux.pres.p3.sg]) _ 5[role=obj] _ niet@adv.vmove _ 4[tense=inf, person="", number="", move=vmove] }
+    | 6: NP u@vbpr.cni vbmod { 1 _ (if (1.number = pl) [zullen@vaux.past.pl] else [zullen@vaux.past.p3.sg]) (if (2.polarity/sl = neg) [_ niet@adv.vmove]) _ 3[tense=inf, person="", number="", move=vmove] }
+    | 8: NP u@vbpr.cni vbmod prpers@prn { 1 _ (if (1.number = pl) [zullen@vaux.past.pl] else [zullen@vaux.past.p3.sg]) _ 4[role=obj] (if (2.polarity/sl = neg) [_ niet@adv.vmove]) _ 3[tense=inf, person="", number="", move=vmove] }
+    | 8: NP u@vbpr.cni no@adv vbmod { 1 _ (if (1.number = pl) [zullen@vaux.past.pl] else [zullen@vaux.past.p3.sg]) _ niet@adv.vmove _ 4[tense=inf, person="", number="", move=vmove] }
+    | 10: NP u@vbpr.cni no@adv vbmod prpers@prn { 1 _ (if (1.number = pl) [zullen@vaux.past.pl] else [zullen@vaux.past.p3.sg]) _ 5[role=obj] _ niet@adv.vmove _ 4[tense=inf, person="", number="", move=vmove] }
+    | 8: NP no@adv u@vbpr.cni vbmod { 1 _ (if (1.number = pl) [zullen@vaux.past.pl] else [zullen@vaux.past.p3.sg]) _ niet@adv.vmove _ 4[tense=inf, person="", number="", move=vmove] }
+    | 10: NP no@adv u@vbpr.cni vbmod prpers@prn { 1 _ (if (1.number = pl) [zullen@vaux.past.pl] else [zullen@vaux.past.p3.sg]) _ 5[role=obj] _ niet@adv.vmove _ 4[tense=inf, person="", number="", move=vmove] }
     | 4: u@vbpr.imp vbmod { 2[tense=imp, person="", number=sg] }
     | 6: u@vbpr.imp vbmod prpers@prn { 2[tense=imp, person="", number=sg] _ 3[role=obj] }
     ;
