@@ -57,6 +57,12 @@
         <file name="qgb-break.py"/>
         <arg name="unmark"/>
       </program>
+      <!-- the verb bracket: the rtx writes the verbs in Globasa order; this opens the bracket
+           (infinitive and nicht/niet to the clause end, verb-final subordinate clauses, V2) -->
+      <program name="python3 -I" debug-suff="order">
+        <file name="germanic-qgb-order.py"/>
+        <arg name="nld"/>
+      </program>
       <program name="lsx-proc" debug-suff="revautoseq">
         <file name="qgb-nld.revautoseq.bin"/>
       </program>
