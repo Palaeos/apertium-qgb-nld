@@ -22,9 +22,9 @@
 /config.in
 /config
 /test/*-output.txt
-/nld-glb.combined.rlx
+/nld-qgb.combined.rlx
 /test/local/
-/glb-story.py
-/glb-neural.py
-/glb-kam.py
-/glb-pregen.py
+/qgb-story.py
+/qgb-neural.py
+/qgb-kam.py
+/qgb-pregen.py

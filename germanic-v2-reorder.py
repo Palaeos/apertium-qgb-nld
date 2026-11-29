@@ -1,7 +1,7 @@
 """After the tagger: German/Dutch clause order -> Globasa SVO, before the bidix.
 
 Usage (in modes.xml): python3 -I germanic-v2-reorder.py deu|nld
-The same file lives in apertium-glb-deu and apertium-glb-nld; keep the two copies identical.
+The same file lives in apertium-qgb-deu and apertium-qgb-nld; keep the two copies identical.
 
 German and Dutch are verb-second (V2) in main clauses and verb-final in subordinate clauses,
 and split the verb group around the middle field (the "verb bracket"). Globasa is SVO with
@@ -26,7 +26,7 @@ Globasa side: xwexi-pages-grav 03.gramati/08.jumlemonli-estrutur (relative claus
 "hu da V", object "hu S V da", preposition "hu P da S V"; "cel na" = in order to).
 
 Conservative tier: a rule fires only on a clause shape it recognises; any other clause
-passes through unchanged. With GLB_REORDER_DEBUG=1 every clause left alone is reported on
+passes through unchanged. With QGB_REORDER_DEBUG=1 every clause left alone is reported on
 stderr as "(fallback: why)".
 """
 import os
@@ -35,11 +35,11 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DEBUG = os.environ.get("GLB_REORDER_DEBUG")
+DEBUG = os.environ.get("QGB_REORDER_DEBUG")
 
 LANGS = {
     "deu": dict(
-        analyser="deu-glb.automorf.bin",
+        analyser="deu-qgb.automorf.bin",
         case=True,                       # nominative marks the subject
         neg={"nicht"},
         coord={"und", "aber", "oder", "denn", "sondern", "sowie"},
@@ -71,7 +71,7 @@ LANGS = {
         sub_lemmas={"als", "während"},
     ),
     "nld": dict(
-        analyser="nld-glb.automorf.bin",
+        analyser="nld-qgb.automorf.bin",
         case=False,
         neg={"niet"},
         coord={"en", "maar", "of", "want", "dus"},
@@ -338,7 +338,7 @@ AGENT = {"deu": "von", "nld": "door"}
 
 
 def mark_agent(toks, s, e):
-    """In a werden/worden passive, von/door + NP is the agent: Globasa fal (eng-glb: by)."""
+    """In a werden/worden passive, von/door + NP is the agent: Globasa fal (eng-qgb: by)."""
     for t in toks[s:e]:
         if t.cat == "pr" and t.low() == AGENT[LANG]:
             t.lemma, t.tags = "AGENT", ["pr"]
@@ -681,7 +681,7 @@ EXIST = {"deu": ("es", "geben"), "nld": ("er", "zijn")}
 
 
 def existential(toks):
-    """"es gibt X" / "er is X" (and inverted "gibt es", "is er") -> Globasa hay X (eng-glb:
+    """"es gibt X" / "er is X" (and inverted "gibt es", "is er") -> Globasa hay X (eng-qgb:
     there is -> hay). The verb keeps its tense tags; the bidix maps HAY<vblex> -> hay. Run
     before the reorder: a hay clause has no subject to move."""
     pron, verb = EXIST[LANG]
@@ -877,7 +877,7 @@ SENT_MARKED = [False]      # process(): the sentence had a [KAM]/[NOKAM] past it
 
 
 def extract_relatives(toks):
-    """Relative clauses found by the parse (glb-neural.py nld parse: [RELB] in the blank before
+    """Relative clauses found by the parse (qgb-neural.py nld parse: [RELB] in the blank before
     the pronoun, [RELE] in the blank after the clause; Dutch writes no comma before a relative,
     so the segmenter cannot see where one ends: De man die daar staat is mijn vader). Each
     marked clause right after a noun is cut out; returns (rest, [(noun, clause)])."""
@@ -911,7 +911,7 @@ def insert_relatives(out, rels):
 
 def reorder_sentence(toks):
     """toks: one sentence, boundary tokens included. Returns the reordered token list."""
-    # glb-neural.py (parse) already decided this sentence: [KAM] (glb-kam.py adds kam) or
+    # qgb-neural.py (parse) already decided this sentence: [KAM] (qgb-kam.py adds kam) or
     # [NOKAM] (wh-question, fragment, tag question). The verb-first rule would add a second kam.
     PARSED[0] = SENT_MARKED[0] or any("[KAM]" in t.blank or "[NOKAM]" in t.blank for t in toks if hasattr(t, "blank"))
     toks = existential(toks)
@@ -973,7 +973,7 @@ def reorder_sentence(toks):
 
 
 def drop_articles(toks):
-    """Globasa has no articles (eng-glb drops the/a too). They are removed here, after the
+    """Globasa has no articles (eng-qgb drops the/a too). They are removed here, after the
     reorder has used their case; the bidix maps them to an empty lemma that would otherwise
     reach the generator. zum/zur/am/im (zu<pr>+der<det>) keep only the preposition."""
     out = []
@@ -1004,7 +1004,7 @@ RIGHT = {"deu": ({"haben"}, {"Recht", "Anspruch"}, {"auf"}),
 
 
 def right_verb(toks):
-    """"hat (das) Recht auf X", "hat Anspruch auf X" -> the Globasa verb haki X (eng-glb: has
+    """"hat (das) Recht auf X", "hat Anspruch auf X" -> the Globasa verb haki X (eng-qgb: has
     the right to; UDHR gold "Moyte haki jiwa"). The finite verb keeps its tense tags; the
     bidix maps HAKI<vblex> -> haki<vblex>. Done here because rtx reduces haben<vblex> to a
     verb phrase before it can see the noun."""
@@ -1029,7 +1029,7 @@ def right_verb(toks):
 
 def fix_case(before, after):
     """A sentence-initial capital belongs to the position, not to the word (German nouns and
-    names keep theirs): lower it, whatever moves; germanic-glb-postformat.py capitalises the
+    names keep theirs): lower it, whatever moves; germanic-qgb-postformat.py capitalises the
     first word of the Globasa sentence."""
     if not before:
         return
@@ -1060,7 +1060,7 @@ def process(data):
         if t.cat == "sent" or k == len(toks) - 1:
             sent = toks[start:k + 1]
             lead = sent[0].blank
-            # [KAM]/[NOKAM] (glb-neural.py) mark the start of the question clause, not a word:
+            # [KAM]/[NOKAM] (qgb-neural.py) mark the start of the question clause, not a word:
             # after the reorder they go to the first unit that was not before them
             # (Meneer, kunt u ...? -> Meneer, [KAM] u kunt ...)
             marks = []

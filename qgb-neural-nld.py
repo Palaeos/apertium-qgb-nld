@@ -1,6 +1,6 @@
-"""Dutch plugin of the shared glb-neural.py, executed in its namespace (helpers: SLASH, TOKEN,
-SUPERBLANK, feats, reading_info, trace, HERE). Run by the mode as `glb-neural.py nld parse` and
-`glb-neural.py nld coref` (both after cg-proc, before the tagger). Parse: stanza nl
+"""Dutch plugin of the shared qgb-neural.py, executed in its namespace (helpers: SLASH, TOKEN,
+SUPERBLANK, feats, reading_info, trace, HERE). Run by the mode as `qgb-neural.py nld parse` and
+`qgb-neural.py nld coref` (both after cg-proc, before the tagger). Parse: stanza nl
 (UD Alpino/LassySmall); coreference: the German coref model run zero-shot on the Dutch words
 (no Dutch coref model exists).
 
@@ -71,7 +71,7 @@ def nld_particles(ctx, drops):
     if not pairs:
         return
     surfaces = [unescape(SLASH.split(lus[lu_at[v["i"]]], 1)[0]) for _, v in pairs]
-    untrimmed = _lt("nld-glb.automorf-untrimmed.bin", [s.lower() for s in surfaces])
+    untrimmed = _lt("nld-qgb.automorf-untrimmed.bin", [s.lower() for s in surfaces])
     cands = {}
     for (p, v), surf in zip(pairs, surfaces):
         k = lu_at[v["i"]]
@@ -82,7 +82,7 @@ def nld_particles(ctx, drops):
         prt = p["text"].lower()
         cands[(p["i"], v["i"])] = (own, src, prt)
     joined = {prt + reading_info(r)[0].lower() for own, _, prt in cands.values() for r in own}
-    known = _lt("nld-glb.automorf.bin", joined)
+    known = _lt("nld-qgb.automorf.bin", joined)
     for (p, v) in pairs:
         own, src, prt = cands[(p["i"], v["i"])]
         k, pk = lu_at[v["i"]], lu_at[p["i"]]

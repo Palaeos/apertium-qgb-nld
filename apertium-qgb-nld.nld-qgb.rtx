@@ -1,9 +1,9 @@
-! nld->glb transfer (apertium-recursive).
+! nld->qgb transfer (apertium-recursive).
 !
 ! The input is already in Globasa order: germanic-v2-reorder.py (after the tagger) moves the
 ! subject before the finite verb and the clause-final verbs next to it, so these rules only see
 ! local patterns: heeft gezien -> le oko, zal gaan -> xa anda, niet -> no.
-! Same structure as apertium-glb-deu.deu-glb.rtx (keep the two in step).
+! Same structure as apertium-qgb-deu.deu-qgb.rtx (keep the two in step).
 !
 ! Dutch tense tags (apertium-nld): pres, past, prs (subjunctive), imp, inf, pp, pprs, ger.
 ! References: Wikipedia "Dutch grammar" (verbs: perfect with hebben/zijn, zullen future,
@@ -16,14 +16,14 @@
 
 number = sg pl sp ND;
 gender_NLD = m f mf nt mfn GD;
-gender_GLB = m f ut nt GD;
+gender_QGB = m f ut nt GD;
 person = p1 p2 p3;
 prntype = ref;
-! referent class from the coreference step (glb-neural.py nld coref): crfnt -> to, crfut -> te
+! referent class from the coreference step (qgb-neural.py nld coref): crfnt -> to, crfut -> te
 crf = crfnt crfut;
-! focus tracking (glb-neural.py focus): den -> dente/densu, hin -> hinte
+! focus tracking (qgb-neural.py focus): den -> dente/densu, hin -> hinte
 focus = den hin;
-! a third character told apart by sex (glb-neural.py focus, AP_SETVAR=focusgender) -> mante/femte, mantesu/femtesu
+! a third character told apart by sex (qgb-neural.py focus, AP_SETVAR=focusgender) -> mante/femte, mantesu/femtesu
 sexmark = gsxm gsxf;
 degree = comp sup;
 ! sentence-initial Der/Ein: rtx matches lemmas case-sensitively
@@ -31,9 +31,9 @@ articles = de het een De Het Een;
 modal = kunnen moeten mogen;
 tense = pres past prs imp inf pp pprs ger;
 finite = pres past prs imp;
-! nar = narrative past: the source imperfectum (past) -> le, which apertium-glb's glb-story.py
+! nar = narrative past: the source imperfectum (past) -> le, which apertium-qgb's qgb-story.py
 ! drops in story mode (AP_SETVAR=story). Perfect constructions keep past.
-glbt = pres past nar fut cni inf imp;
+qgbt = pres past nar fut cni inf imp;
 aspect = prog impf pros perf;
 ptc_type = pp pprs;
 case = nom acc dat gen;
@@ -44,10 +44,10 @@ preflist = aw ex per;
 !!!!!!!!!!!!!!!
 
 ! Globasa is isolating: nouns, adjectives, verbs and determiners generate bare.
-n: _.gender_GLB;
+n: _.gender_QGB;
 np: _;
 pfx: _;
-prn: _.prntype.person.gender_GLB.number.focus;
+prn: _.prntype.person.gender_QGB.number.focus;
 ! possessives: Globasa tesu (p3, unmarked) / tosu (it); German m/f/mf -> ut
 det_pos_ut: _.<pos>.person.<ut>.number.focus;
 det_pos_nt: _.<pos>.person.<nt>.number.focus;
@@ -55,7 +55,7 @@ det_pos_m: _.<pos>.person.<m>.number.focus;
 det_pos_f: _.<pos>.person.<f>.number.focus;
 det_bare: _;
 ! a possessive is the determiner with a person tag (prpers; "Prpers" when sentence-initial)
-! A coreference chain (crf tag from glb-neural.py) decides tesu/tosu: Dutch zijn/haar also
+! A coreference chain (crf tag from qgb-neural.py) decides tesu/tosu: Dutch zijn/haar also
 ! refer to things (het huis en zijn dak -> tosu); sesu (zijn<det><pos><ref>) comes from the bidix.
 det: (if (1.person in person and 1.sexmark/sl = gsxm) 1(det_pos_m)
       elif (1.person in person and 1.sexmark/sl = gsxf) 1(det_pos_f)
@@ -66,8 +66,8 @@ adj: _;
 num: _;
 pr: _;
 ! a German adverb whose Globasa equivalent is a noun (heute -> nundin<n><nt>) keeps its gender
-adv: (if (1.gender_GLB = nt or 1.gender_GLB = ut) 1(adv_n) else 1(adv_bare));
-adv_n: _.gender_GLB;
+adv: (if (1.gender_QGB = nt or 1.gender_QGB = ut) 1(adv_n) else 1(adv_bare));
+adv_n: _.gender_QGB;
 adv_bare: _;
 preadv: _;
 cnjsub: _;
@@ -84,7 +84,7 @@ vblex_bare: _;
 vbser: _;
 vbhaver: _;
 vaux: _;
-vbpr: _.glbt.aspect;
+vbpr: _.qgbt.aspect;
 
 NP: _.number;
 npcomp: _.number;
@@ -107,9 +107,9 @@ seq: _;
 !! TAG-REWRITE RULES
 !!!!!!!!!!!!!!!
 
-tense > glbt : pres pres, past nar, prs pres, imp imp, inf inf, pp past, pprs pres, ger pres;
+tense > qgbt : pres pres, past nar, prs pres, imp imp, inf inf, pp past, pprs pres, ger pres;
 ! Globasa te/tesu is unmarked for sex (he/she); Dutch hij/zij and zijn/haar carry it.
-gender_NLD > gender_GLB : m ut, f ut, mf ut, mfn ut, nt nt, GD GD;
+gender_NLD > gender_QGB : m ut, f ut, mf ut, mfn ut, nt nt, GD GD;
 
 !!!!!!!!!!!!!!!
 !! REDUCTION RULES
@@ -131,7 +131,7 @@ AJ -> te@preadv adj.$degree { godomo@adv _ 2 } |
       AVP adj.$degree { 1 _ 2 } |
       adj.$degree { 1 } ;
 
-! Comparative and superlative become maxmo / maxim (eng-glb).
+! Comparative and superlative become maxmo / maxim (eng-qgb).
 AJC -> AJ.comp { maxmo@adv _ 1 } |
        AJ.sup { maxim@adv _ 1 } |
        AJ { 1 } ;
@@ -159,11 +159,11 @@ NOM -> DP { 1 } |
        2: DP DP.*.*.*.gen { 1 _ de@pr _ 2 } |
        ! Dutch hij/zij/hem/haar also refer to de-word things (Ik heb een tafel gekocht. Hij is
        ! mooi -> To ...): a coreference chain (crf tag) decides first, else the Dutch gender
-       prn (if (1.sexmark/sl = gsxm) { 1[gender_GLB = m] }
-            elif (1.sexmark/sl = gsxf) { 1[gender_GLB = f] }
-            elif (1.crf/sl = crfnt) { 1[gender_GLB = nt] }
-            elif (1.crf/sl = crfut) { 1[gender_GLB = ut] }
-            else { 1[gender_GLB = 1.gender_NLD>gender_GLB] }) |
+       prn (if (1.sexmark/sl = gsxm) { 1[gender_QGB = m] }
+            elif (1.sexmark/sl = gsxf) { 1[gender_QGB = f] }
+            elif (1.crf/sl = crfnt) { 1[gender_QGB = nt] }
+            elif (1.crf/sl = crfut) { 1[gender_QGB = ut] }
+            else { 1[gender_QGB = 1.gender_NLD>gender_QGB] }) |
        np { 1 } ;
 
 ! Two-word Globasa conjunctions (a <j/> bidix target would generate only its first word):
@@ -197,7 +197,7 @@ vv -> vblex.$tense { %1 } |
 
 VP -> vv.$tense { %1 } ;
 
-! Tense and aspect: present unmarked (as in eng-glb), past and perfect -> le,
+! Tense and aspect: present unmarked (as in eng-qgb), past and perfect -> le,
 ! zal + inf -> xa, zou + inf -> ger, modal + V -> modal na V.
 DVP ->
     ! future and conditional: zal/zou gaan
@@ -237,9 +237,9 @@ DVP ->
     ! imperative: am V
     12: VP.imp niet@adv { u@vbpr.imp _ no@adv _ %1[tense=""] } |
     ! a finite verb on its own (with niet)
-    10: VP.[finite] niet@adv (if (1.tense = pres or 1.tense = prs) { no@adv _ %1[tense=""] } else { u@vbpr.[1.tense>glbt].neg _ %1[tense=""] }) |
+    10: VP.[finite] niet@adv (if (1.tense = pres or 1.tense = prs) { no@adv _ %1[tense=""] } else { u@vbpr.[1.tense>qgbt].neg _ %1[tense=""] }) |
     10: vbmod.[finite] (if (1.tense = past) { u@vbpr.nar _ 1 } else { 1 }) |
-    5: VP.[finite] (if (1.tense = pres or 1.tense = prs) { %1[tense=""] } else { u@vbpr.[1.tense>glbt] _ %1[tense=""] }) |
+    5: VP.[finite] (if (1.tense = pres or 1.tense = prs) { %1[tense=""] } else { u@vbpr.[1.tense>qgbt] _ %1[tense=""] }) |
     ! leftovers: an auxiliary the reorder could not pair, a bare infinitive or participle
     1: vbhaver (if (1.tense = past) { u@vbpr.nar _ hare@vblex } else { hare@vblex }) |
     1: vaux { 1 } |

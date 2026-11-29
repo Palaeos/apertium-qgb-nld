@@ -49,7 +49,7 @@
   <rule weight="1.0"><match lemma="wegens" tags="pr"><select lemma="kos"/></match></rule>
   <!-- Dutch prepositions by sense (heardutchhere.net: Prepositions page and the Disambiguation
        pages for voor, door, van, over, om). Globasa: Xwexi 03.gramati/03. A time noun after
-       op/in/... becomes fe in the shared step (glb-story.py), not here. -->
+       op/in/... becomes fe in the shared step (qgb-story.py), not here. -->
   <rule weight="1.0">
     <match lemma="op" tags="pr"><select lemma="per"/></match>
   </rule>

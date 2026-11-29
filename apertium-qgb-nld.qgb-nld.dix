@@ -218,7 +218,7 @@
 <e><p><l>in<s n = "pr"/></l>   <r>binnenin<s n = "pr"/></r></p></e>
 <e><p><l>in<s n = "pr"/></l>   <r>in<s n = "pr"/></r></p></e>
 <e><p><l>ji<s n = "cnjsub"/></l>   <r>en<s n = "cnjsub"/></r></p></e>
-<!-- kam is cnjcoo in apertium-glb, so kam<cnjsub> never generates: kept for glb->nld only -->
+<!-- kam is cnjcoo in apertium-qgb, so kam<cnjsub> never generates: kept for qgb->nld only -->
 <e r="LR"><p><l>kam<s n = "cnjsub"/></l>   <r>of<s n = "cnjsub"/></r></p></e>
 <e><p><l>ke<s n = "det"/></l>   <r>welk<s n = "det"/></r></p></e>
 <e><p><l>kenumer <s n = "det"/></l>   <r>hoeveel<s n = "det"/></r></p></e>
@@ -1915,8 +1915,8 @@
 <e><p><l>zungufolo<s n = "vblex"/></l>   <r>spoorzoeken<s n = "vblex"/></r></p></e>
 <e><p><l>zungufolo<s n = "vblex"/></l>   <r>opsporen<s n = "vblex"/></r></p></e>
 
-<!-- nld->glb function words for the V2 reorder and the rtx (2026-11-19). RL: Dutch->Globasa only.
-     Globasa from the eng-glb bidix through the English equivalent; same targets as apertium-glb-deu. -->
+<!-- nld->qgb function words for the V2 reorder and the rtx (2026-11-19). RL: Dutch->Globasa only.
+     Globasa from the eng-qgb bidix through the English equivalent; same targets as apertium-qgb-deu. -->
 <!-- auxiliaries: the tense comes from the rtx -->
 <e r="RL"><p><l>u<s n="vbpr"/></l><r>hebben<s n="vbhaver"/></r></p></e>
 <e r="RL"><p><l>u<s n="vbpr"/></l><r>worden<s n="vaux"/></r></p></e>
@@ -1938,7 +1938,7 @@
 <e r="RL"><p><l>gulun<s n="vblex"/></l><r>rollen<s n="vblex"/></r></p></e>
 <e r="RL"><p><l>randevu<s n="vblex"/></l><r>ontmoeten<s n="vblex"/></r></p></e>
 <!-- Dutch prepositions by sense (heardutchhere.net, Prepositions + Disambiguation pages);
-     nld-glb.lrx picks the sense from the verb before or the noun after -->
+     nld-qgb.lrx picks the sense from the verb before or the noun after -->
 <e r="RL"><p><l>per<s n="pr"/></l><r>op<s n="pr"/></r></p></e>
 <e r="RL"><p><l>fe<s n="pr"/></l><r>aan<s n="pr"/></r></p></e>
 <e r="RL"><p><l>per<s n="pr"/></l><r>aan<s n="pr"/></r></p></e>
@@ -2013,11 +2013,11 @@
 <e r="RL"><p><l>prpers<s n="det"/><s n="pos"/><s n="p2"/><s n="ut"/><s n="sg"/></l><r>jouw<s n="det"/><s n="pos"/></r></p></e>
 <e r="RL"><p><l>prpers<s n="det"/><s n="pos"/><s n="p3"/><s n="ut"/><s n="pl"/></l><r>hun<s n="det"/><s n="pos"/></r></p></e>
 <!-- uw (u is usually one addressee: yu, as the pronoun u) and possessive jullie: the synthetic
-     JULLIE<det><pos> that glb-neural-nld.py retags a Poss=Yes jullie to (apertium-nld's own
+     JULLIE<det><pos> that qgb-neural-nld.py retags a Poss=Yes jullie to (apertium-nld's own
      jullie<det><pos>, once in the bidix, made the tagger read subject jullie as uyusu) -->
 <e r="RL"><p><l>prpers<s n="det"/><s n="pos"/><s n="p2"/><s n="ut"/><s n="sg"/></l><r>uw<s n="det"/><s n="pos"/></r></p></e>
 <e r="RL"><p><l>prpers<s n="det"/><s n="pos"/><s n="p2"/><s n="ut"/><s n="pl"/></l><r>JULLIE<s n="det"/><s n="pos"/></r></p></e>
-<!-- reflexive possessive sesu: zijn/haar/hun coreferent with the clause subject (glb-neural.py coref adds <ref>) -->
+<!-- reflexive possessive sesu: zijn/haar/hun coreferent with the clause subject (qgb-neural.py coref adds <ref>) -->
 <e r="RL"><p><l>se<s n="det"/><s n="pos"/><s n="p3"/><s n="ut"/><s n="sg"/></l><r>zijn<s n="det"/><s n="pos"/><s n="ref"/></r></p></e>
 <e r="RL"><p><l>se<s n="det"/><s n="pos"/><s n="p3"/><s n="ut"/><s n="sg"/></l><r>haar<s n="det"/><s n="pos"/><s n="ref"/></r></p></e>
 <e r="RL"><p><l>se<s n="det"/><s n="pos"/><s n="p3"/><s n="ut"/><s n="sg"/></l><r>hun<s n="det"/><s n="pos"/><s n="ref"/></r></p></e>
@@ -2032,12 +2032,12 @@
 <e r="RL"><p><l>si<s n="adv"/></l><r>ja<s n="adv"/></r></p></e>
 <e r="RL"><p><l>no<s n="adv"/></l><r>nee<s n="adv"/></r></p></e>
 
-<!-- Ordinals for former/latter (glb-neural.py focus): eerstgenoemde/laatstgenoemde -> unyum/duayum
+<!-- Ordinals for former/latter (qgb-neural.py focus): eerstgenoemde/laatstgenoemde -> unyum/duayum
      te/to (the analyser has no eerste/tweede; the focus step writes these readings) -->
 <e r="RL"><p><l>unyum<s n="adj"/></l>    <r>eerste<s n="adj"/></r></p></e>
 <e r="RL"><p><l>duayum<s n="adj"/></l>   <r>tweede<s n="adj"/></r></p></e>
 
-<!-- tø (glb-neural.py focus): a referent whose te/to class is unknown, e.g. "Letzterer" when the
+<!-- tø (qgb-neural.py focus): a referent whose te/to class is unknown, e.g. "Letzterer" when the
      antecedent is not classified -> duayum tø, the visible post-edit marker -->
 <e r="RL"><p><l>prpers<s n="prn"/><s n="p3"/><s n="GD"/><s n="sg"/></l><r>prpers<s n="prn"/><s n="subj"/><s n="p3"/><s n="GD"/><s n="sg"/></r></p></e>
 <e r="RL"><p><l>prpers<s n="prn"/><s n="p3"/><s n="GD"/><s n="pl"/></l><r>prpers<s n="prn"/><s n="subj"/><s n="p3"/><s n="GD"/><s n="pl"/></r></p></e>

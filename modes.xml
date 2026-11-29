@@ -1,87 +1,87 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <modes>
 
-  <!-- glb → nld -->
+  <!-- qgb → nld -->
 
-  <mode name="glb-nld" install="yes" gendebug="yes">
+  <mode name="qgb-nld" install="yes" gendebug="yes">
     <pipeline>
 
       <program name="lt-proc -w">
-        <file name="glb-nld.automorf.bin"/>
+        <file name="qgb-nld.automorf.bin"/>
       </program>
 
 
       <program name="cg-proc -w">
-        <file name="glb-nld.rlx.bin"/>
+        <file name="qgb-nld.rlx.bin"/>
       </program>
       <program name="apertium-tagger -g $2">
-        <file name="glb-nld.prob"/>
+        <file name="qgb-nld.prob"/>
       </program>
       <program name="lsx-proc">
-        <file name="glb-nld.autoseq.bin"/>
+        <file name="qgb-nld.autoseq.bin"/>
       </program>
       <program name="apertium-pretransfer"/>
       <program name="lt-proc -b">
-        <file name="glb-nld.autobil.bin"/>
+        <file name="qgb-nld.autobil.bin"/>
       </program>
       <program name="lrx-proc -m">
-        <file name="glb-nld.autolex.bin"/>
+        <file name="qgb-nld.autolex.bin"/>
       </program>
       <program name="apertium-anaphora">
-        <file name="apertium-glb-nld.glb-nld.arx"/>
+        <file name="apertium-qgb-nld.qgb-nld.arx"/>
       </program>
 
 
       <program name="rtx-proc -a">
-        <file name="glb-nld.rtx.bin"/>
+        <file name="qgb-nld.rtx.bin"/>
       </program>
       <program name="lsx-proc" debug-suff="revautoseq">
-        <file name="glb-nld.revautoseq.bin"/>
+        <file name="qgb-nld.revautoseq.bin"/>
       </program>
 
       <program name="lt-proc $1">
-        <file name="glb-nld.autogen.bin"/>
+        <file name="qgb-nld.autogen.bin"/>
       </program>
       <program name="lt-proc -p">
-        <file name="glb-nld.autopgen.bin"/>
+        <file name="qgb-nld.autopgen.bin"/>
       </program>
     </pipeline>
   </mode>
 
-  <!-- nld → glb -->
+  <!-- nld → qgb -->
 
-  <mode name="nld-glb" install="yes" gendebug="yes">
+  <mode name="nld-qgb" install="yes" gendebug="yes">
     <pipeline>
 
       <program name="lt-proc -w">
-        <file name="nld-glb.automorf.bin"/>
+        <file name="nld-qgb.automorf.bin"/>
       </program>
 
 
       <program name="cg-proc -w">
-        <file name="nld-glb.rlx.bin"/>
+        <file name="nld-qgb.rlx.bin"/>
       </program>
-      <!-- parse-based annotation (glb-neural.py + glb-neural-nld.py: questions, separable verbs, relatives); pass-through without the service -->
+      <!-- parse-based annotation (qgb-neural.py + qgb-neural-nld.py: questions, separable verbs, relatives); pass-through without the service -->
       <program name="python3 -I" debug-suff="neuralparse">
-        <file name="glb-neural.py"/>
+        <file name="qgb-neural.py"/>
         <arg name="nld"/>
         <arg name="parse"/>
       </program>
-      <!-- coreference (glb-neural.py + glb-neural-nld.py): pronoun/possessive referent te/to/sesu -->
+      <!-- coreference (qgb-neural.py + qgb-neural-nld.py): pronoun/possessive referent te/to/sesu -->
       <program name="python3 -I" debug-suff="neuralcoref">
-        <file name="glb-neural.py"/>
+        <file name="qgb-neural.py"/>
         <arg name="nld"/>
         <arg name="coref"/>
       </program>
-      <!-- focus tracking (glb-neural.py focus): dente/hinte/densu, a noun for a third
+      <!-- focus tracking (qgb-neural.py focus): dente/hinte/densu, a noun for a third
            character; AP_SETVAR=nofocus switches it off -->
       <program name="python3 -I" debug-suff="focus">
-        <file name="glb-neural.py"/>
+        <file name="qgb-neural.py"/>
         <arg name="nld"/>
         <arg name="focus"/>
       </program>
       <program name="apertium-tagger -g $2">
-        <file name="nld-glb.prob"/>
+        <file name="nld-qgb.prob"/>
       </program>
       <program name="python3 -I" debug-suff="reorder">
         <file name="germanic-v2-reorder.py"/>
@@ -89,58 +89,58 @@
       </program>
 
       <program name="lsx-proc">
-        <file name="nld-glb.autoseq.bin"/>
+        <file name="nld-qgb.autoseq.bin"/>
       </program>
       <program name="apertium-pretransfer"/>
       <program name="lt-proc -b">
-        <file name="nld-glb.autobil.bin"/>
+        <file name="nld-qgb.autobil.bin"/>
       </program>
-      <!-- man-/fem- choice (glb-neural.py manfem): keeps the translations the focus step marked -->
+      <!-- man-/fem- choice (qgb-neural.py manfem): keeps the translations the focus step marked -->
       <program name="python3 -I" debug-suff="manfem">
-        <file name="glb-neural.py"/>
+        <file name="qgb-neural.py"/>
         <arg name="nld"/>
         <arg name="manfem"/>
       </program>
       <program name="lrx-proc -m">
-        <file name="nld-glb.autolex.bin"/>
+        <file name="nld-qgb.autolex.bin"/>
       </program>
       <program name="apertium-anaphora">
-        <file name="apertium-glb-nld.nld-glb.arx"/>
+        <file name="apertium-qgb-nld.nld-qgb.arx"/>
       </program>
 
 
       <program name="rtx-proc -a">
-        <file name="nld-glb.rtx.bin"/>
+        <file name="nld-qgb.rtx.bin"/>
       </program>
       <program name="lsx-proc" debug-suff="revautoseq">
-        <file name="nld-glb.revautoseq.bin"/>
+        <file name="nld-qgb.revautoseq.bin"/>
       </program>
 
       <program name="python3 -I" debug-suff="story">
-        <file name="glb-story.py"/>
+        <file name="qgb-story.py"/>
       </program>
       <program name="python3 -I" debug-suff="pregen">
-        <file name="glb-pregen.py"/>
-        <file name="nld-glb.autogen.bin"/>
+        <file name="qgb-pregen.py"/>
+        <file name="nld-qgb.autogen.bin"/>
       </program>
       <program name="lt-proc $1">
-        <file name="nld-glb.autogen.bin"/>
+        <file name="nld-qgb.autogen.bin"/>
       </program>
       <program name="lt-proc -p">
-        <file name="nld-glb.autopgen.bin"/>
+        <file name="nld-qgb.autopgen.bin"/>
       </program>
-      <!-- the cast list's Globasa lemmas (*⟦lemma⟧ from glb-neural.py focus, AP_SETVAR=cast=PATH) -->
+      <!-- the cast list's Globasa lemmas (*⟦lemma⟧ from qgb-neural.py focus, AP_SETVAR=cast=PATH) -->
       <program name="python3 -I" debug-suff="render">
-        <file name="glb-neural.py"/>
+        <file name="qgb-neural.py"/>
         <arg name="nld"/>
         <arg name="render"/>
       </program>
       <!-- [KAM] marker -> kam (yes/no questions) -->
       <program name="python3 -I" debug-suff="kam">
-        <file name="glb-kam.py"/>
+        <file name="qgb-kam.py"/>
       </program>
       <program name="python3 -I" debug-suff="postformat">
-        <file name="germanic-glb-postformat.py"/>
+        <file name="germanic-qgb-postformat.py"/>
       </program>
     </pipeline>
   </mode>

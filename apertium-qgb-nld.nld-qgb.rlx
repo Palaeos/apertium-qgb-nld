@@ -1,4 +1,4 @@
-# nld->glb: this pair's own disambiguation rules, appended to apertium-nld's (see Makefile.am).
+# nld->qgb: this pair's own disambiguation rules, appended to apertium-nld's (see Makefile.am).
 # They choose the readings germanic-v2-reorder.py depends on: which word is the finite verb,
 # and whether je/zijn/haar is a pronoun, a verb or a possessive. Verb, N, Det, DetPos, Adj,
 # Adv, BOS are apertium-nld's sets.

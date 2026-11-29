@@ -1,10 +1,10 @@
 {
-    "glb-nld": {
-        "input": "glb-nld-input.txt",
-        "mode": "glb-nld"
+    "qgb-nld": {
+        "input": "qgb-nld-input.txt",
+        "mode": "qgb-nld"
     },
-    "nld-glb": {
-        "input": "nld-glb-input.txt",
-        "mode": "nld-glb"
+    "nld-qgb": {
+        "input": "nld-qgb-input.txt",
+        "mode": "nld-qgb"
     }
 }
