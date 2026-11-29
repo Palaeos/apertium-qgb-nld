@@ -5,7 +5,12 @@
 number = (ND sg) sg pl sp ND;
 gender = (GD m) m f mf GD;
 det_type = def ind dem itg;
-tense = pres past fut ifi pri fti;
+tense = pres past fut ifi pri fti inf;
+person = p1 p2 p3;
+role = subj obj itg;
+witg = keloka kewatu keseba kemaner kepul;
+qgen = ut nt;
+atype = itg;
 
 !!!!!!!!!!!!!!!
 !! OUTPUT PATTERNS
@@ -17,6 +22,20 @@ det_default: _.det_type;
 det_def: _.det_type.number;
 
 NP: _.number;
+
+vblex: _.tense.person.number;
+vbser: _.tense.person.number;
+vbmod: _.tense.person.number;
+vaux: _.tense.person.number;
+prn: _.role.person.gender.number;
+cnjcoo: _;
+S: _;
+cnjsub: _;
+rel: _.<an>.<mf>.<sp>;
+KU: _;
+adv: _.atype;
+WADV: _;
+KI: _;
 
 !!!!!!!!!!!!!!!
 !! TAG-REWRITE RULES
@@ -36,6 +55,60 @@ det: (if (1.det_type = def or 1.det_type = ind)
 !!!!!!!!!!!!!!!
 !! REDUCTION RULES
 !!!!!!!!!!!!!!!
+
+
+!---------------------------------------------------------------------------------------------
+! Yes/no questions, kam + clause [xw 01]: the finite verb first (V1): Kam yu aham mi? ->
+! Snap jij mij?; Kam yu le yam? -> At jij?; Kam uyu xa oko mi? -> Zullen jullie mij zien?;
+! Kam yu abil na oko mi? -> Kan jij mij zien?; Kam yu sen felis? -> Ben jij blij?. After the verb,
+! jij takes the first-person form (snap jij, not snapt jij). A pronoun object is <obj>.
+! kama (whether) after a verb is an indirect question: of + verb last (Ik weet niet of jij mij snapt).
+!---------------------------------------------------------------------------------------------
+S -> kam@cnjcoo prpers@prn vblex { (if (2.number = pl) [3[tense=pres, person="", number=pl]] elif (2.person = p2) [3[tense=pres, person=p1, number=sg]] else [3[tense=pres, person=2.person, number=sg]]) _ 2 }|
+     kam@cnjcoo prpers@prn vblex prpers@prn { (if (2.number = pl) [3[tense=pres, person="", number=pl]] elif (2.person = p2) [3[tense=pres, person=p1, number=sg]] else [3[tense=pres, person=2.person, number=sg]]) _ 2 _ 4[role=obj] }|
+     kam@cnjcoo prpers@prn u@vbpr.pres vblex { (if (2.number = pl) [4[tense=pres, person="", number=pl]] elif (2.person = p2) [4[tense=pres, person=p1, number=sg]] else [4[tense=pres, person=2.person, number=sg]]) _ 2 }|
+     kam@cnjcoo prpers@prn u@vbpr.pres vblex prpers@prn { (if (2.number = pl) [4[tense=pres, person="", number=pl]] elif (2.person = p2) [4[tense=pres, person=p1, number=sg]] else [4[tense=pres, person=2.person, number=sg]]) _ 2 _ 5[role=obj] }|
+     kam@cnjcoo prpers@prn u@vbpr.past vblex { (if (2.number = pl) [4[tense=past, person="", number=pl]] elif (2.person = p2) [4[tense=past, person=p1, number=sg]] else [4[tense=past, person=2.person, number=sg]]) _ 2 }|
+     kam@cnjcoo prpers@prn u@vbpr.past vblex prpers@prn { (if (2.number = pl) [4[tense=past, person="", number=pl]] elif (2.person = p2) [4[tense=past, person=p1, number=sg]] else [4[tense=past, person=2.person, number=sg]]) _ 2 _ 5[role=obj] }|
+     kam@cnjcoo prpers@prn u@vbpr.fut vblex { (if (2.number = pl) [zullen@vaux.pres.pl] else [zullen@vaux.pres.p1.sg]) _ 2 _ 4[tense=inf, person="", number=""] }|
+     kam@cnjcoo prpers@prn u@vbpr.fut vblex prpers@prn { (if (2.number = pl) [zullen@vaux.pres.pl] else [zullen@vaux.pres.p1.sg]) _ 2 _ 5[role=obj] _ 4[tense=inf, person="", number=""] }|
+     kam@cnjcoo prpers@prn vbmod u@vbpr.inf vblex { (if (2.number = pl) [3[tense=pres, person="", number=pl]] elif (2.person = p2) [3[tense=pres, person=p1, number=sg]] else [3[tense=pres, person=2.person, number=sg]]) _ 2 _ 5[tense=inf, person="", number=""] }|
+     kam@cnjcoo prpers@prn vbmod u@vbpr.inf vblex prpers@prn { (if (2.number = pl) [3[tense=pres, person="", number=pl]] elif (2.person = p2) [3[tense=pres, person=p1, number=sg]] else [3[tense=pres, person=2.person, number=sg]]) _ 2 _ 6[role=obj] _ 5[tense=inf, person="", number=""] }|
+     kam@cnjcoo prpers@prn vbser { (if (2.number = pl) [3[tense=pres, person="", number=pl]] elif (2.person = p2) [3[tense=pres, person=p1, number=sg]] else [3[tense=pres, person=2.person, number=sg]]) _ 2 }|
+     kam@cnjcoo prpers@prn u@vbpr.past vbser { (if (2.number = pl) [4[tense=past, person="", number=pl]] elif (2.person = p2) [4[tense=past, person=p1, number=sg]] else [4[tense=past, person=2.person, number=sg]]) _ 2 }|
+     kam@cnjcoo n vblex { 3[tense=pres, person=p3, number=sg] _ 2 }|
+     kam@cnjcoo n vbser { 3[tense=pres, person=p3, number=sg] _ 2 }|
+     vblex kama@cnjsub prpers@prn vblex { 1 _ of@cnjcoo _ 3 _ (if (3.number = pl) [4[tense=pres, person="", number=pl]] else [4[tense=pres, person=3.person, number=sg]]) }|
+     vblex kama@cnjsub prpers@prn vblex prpers@prn { 1 _ of@cnjcoo _ 3 _ 5[role=obj] _ (if (3.number = pl) [4[tense=pres, person="", number=pl]] else [4[tense=pres, person=3.person, number=sg]]) }|
+     vblex kama@cnjsub prpers@prn u@vbpr.past vblex { 1 _ of@cnjcoo _ 3 _ (if (3.number = pl) [5[tense=past, person="", number=pl]] else [5[tense=past, person=3.person, number=sg]]) }|
+     vblex kama@cnjsub prpers@prn u@vbpr.fut vblex { 1 _ of@cnjcoo _ 3 _ 5[tense=inf, person="", number=""] _ (if (3.number = pl) [zullen@vaux.pres.pl] elif (3.person = p2) [zullen@vaux.pres.p2.sg] else [zullen@vaux.pres.p1.sg]) };
+
+
+!---------------------------------------------------------------------------------------------
+! ki (dat) and ku (+ interrogative clause) [xw 09, 05 tabellexi]: subordinate clauses, verb last:
+! Mi jixi ki yu lubi mi -> Ik weet dat jij mij bemint; Mi jixi ku kete lubi yu -> ... wie jou
+! bemint; Mi jixi ku yu lubi kete -> ... wie jij bemint; Te le no loga ku keseba -> ... waarom.
+!---------------------------------------------------------------------------------------------
+KI -> 10: ki@cnjsub prpers@prn vblex { 1 _ 2 _ (if (2.number = pl) [3[tense=pres, person="", number=pl]] else [3[tense=pres, person=2.person, number=sg]]) }
+    | 25: ki@cnjsub prpers@prn vblex prpers@prn { 1 _ 2 _ 4[role=obj] _ (if (2.number = pl) [3[tense=pres, person="", number=pl]] else [3[tense=pres, person=2.person, number=sg]]) }
+    | 10: ki@cnjsub prpers@prn u@vbpr.past vblex { 1 _ 2 _ (if (2.number = pl) [4[tense=past, person="", number=pl]] else [4[tense=past, person=2.person, number=sg]]) }
+    | 25: ki@cnjsub prpers@prn u@vbpr.past vblex prpers@prn { 1 _ 2 _ 5[role=obj] _ (if (2.number = pl) [4[tense=past, person="", number=pl]] else [4[tense=past, person=2.person, number=sg]]) }
+    ;
+! a wh-adverb (keseba, keloka, ...) needs <itg> for the generator, which the bidix leaves out
+WADV -> [witg]@adv { 1[atype=itg] };
+
+KU -> 10: ku@cnjsub ke@prn vblex { (if (2.qgen/sl = ut) [wie@rel.an.mf.sp] else [2[role=itg]]) _ 3[tense=pres, person=p3, number=sg] }
+    | 25: ku@cnjsub ke@prn vblex prpers@prn { (if (2.qgen/sl = ut) [wie@rel.an.mf.sp] else [2[role=itg]]) _ 4[role=obj] _ 3[tense=pres, person=p3, number=sg] }
+    | 10: ku@cnjsub ke@prn u@vbpr.past vblex { (if (2.qgen/sl = ut) [wie@rel.an.mf.sp] else [2[role=itg]]) _ 4[tense=past, person=p3, number=sg] }
+    | 25: ku@cnjsub ke@prn u@vbpr.past vblex prpers@prn { (if (2.qgen/sl = ut) [wie@rel.an.mf.sp] else [2[role=itg]]) _ 5[role=obj] _ 4[tense=past, person=p3, number=sg] }
+    | 10: ku@cnjsub prpers@prn vblex ke@prn { (if (4.qgen/sl = ut) [wie@rel.an.mf.sp] else [4[role=itg]]) _ 2 _ (if (2.number = pl) [3[tense=pres, person="", number=pl]] else [3[tense=pres, person=2.person, number=sg]]) }
+    | 10: ku@cnjsub prpers@prn u@vbpr.past vblex ke@prn { (if (5.qgen/sl = ut) [wie@rel.an.mf.sp] else [5[role=itg]]) _ 2 _ (if (2.number = pl) [4[tense=past, person="", number=pl]] else [4[tense=past, person=2.person, number=sg]]) }
+    | 10: ku@cnjsub prpers@prn vblex [witg]@adv { 4[atype=itg] _ 2 _ (if (2.number = pl) [3[tense=pres, person="", number=pl]] else [3[tense=pres, person=2.person, number=sg]]) }
+    | 10: ku@cnjsub prpers@prn u@vbpr.past vblex [witg]@adv { 5[atype=itg] _ 2 _ (if (2.number = pl) [4[tense=past, person="", number=pl]] else [4[tense=past, person=2.person, number=sg]]) }
+    | 10: ku@cnjsub [witg]@adv { 2[atype=itg] }
+    | 10: ku@cnjsub ke@prn { (if (2.qgen/sl = ut) [wie@rel.an.mf.sp] else [2[role=itg]]) }
+    | 0.1: ku@cnjsub prpers@prn { 2 }
+    ;
 
 ! Example rule:
 ! Input:  ^ראש<n><m><sg>/hovud<n><nt><sg>$ ^גדול<adj><m><sg>/stor<adj><m><sg>$
